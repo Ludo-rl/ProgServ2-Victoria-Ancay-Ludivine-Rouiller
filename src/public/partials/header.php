@@ -95,6 +95,7 @@
                     <strong>Votre espace personnel</strong>
                     <p>Seuls vos cours et résumés apparaissent ici.</p>
                 </div>
+                <?php require __DIR__ . '/langue-switch.php'; ?>
                 <div class="user">
                     <span class="avatar"><?= htmlspecialchars(mb_strtoupper(mb_substr($nomAffiche, 0, 1))) ?></span>
                     <div>

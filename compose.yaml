@@ -28,6 +28,7 @@ services:
             </Directory>
         </VirtualHost>
         EOF
+                printf 'upload_max_filesize=50M\npost_max_size=55M\n' > /usr/local/etc/php/conf.d/uploads.ini
         exec apache2-foreground
 
   mailpit:
