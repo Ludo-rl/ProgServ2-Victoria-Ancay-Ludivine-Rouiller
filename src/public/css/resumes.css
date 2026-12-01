@@ -220,3 +220,122 @@
     text-align: left;
   }
 }
+
+/* Le bloc « fichier choisi » doit pouvoir être caché avec l'attribut hidden */
+.file-chip[hidden] {
+  display: none;
+}
+
+.dropzone__formats {
+  font-size: 11px;
+}
+
+.upload-panel .field {
+  margin-top: 16px;
+}
+
+.upload-panel .btn--block {
+  margin-top: 20px;
+}
+
+/* La carte d'un résumé : le lien vers le fichier à gauche, les boutons « renommer / supprimer » à droite */
+.resume-card {
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 18px 18px 22px;
+}
+
+.resume-card__link {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+}
+
+.resume-card__link:hover {
+  text-decoration: none;
+}
+
+.resume-card__actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.resume-card__actions form {
+  display: flex;
+  margin: 0;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.icon-btn:hover {
+  color: var(--color-primary);
+  background: var(--color-bg);
+}
+
+.icon-btn--danger:hover {
+  color: var(--color-danger);
+  background: #f9ece9;
+}
+
+/* « + Ajouter une session » dans la barre latérale */
+.session-add summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.session-add summary::-webkit-details-marker {
+  display: none;
+}
+
+.session-add__form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0 4px;
+}
+
+.main__content > .alert {
+  margin: 0 0 20px;
+}
+
+/* Boutons « Renommer » / « Supprimer la session » sous le titre de la session */
+.session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.session-actions form {
+  margin: 0;
+}
+
+/* Bouton « Supprimer la session » : blanc, texte rouge */
+.btn--outline-danger {
+  color: var(--color-danger);
+}
+
+.btn--outline-danger:hover {
+  border-color: var(--color-danger);
+  background: #fff;
+}
+
+/* Un message d'erreur caché peut être affiché par le JavaScript */
+.alert[hidden] {
+  display: none;
+}

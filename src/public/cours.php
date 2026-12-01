@@ -112,10 +112,10 @@ require __DIR__ . '/partials/header.php';
             <div class="course-grid">
                 <?php foreach ($cours as $unCours) { ?>
                     <?php $couleurDuCours = $couleursParId[$unCours->getIdCouleur()]; ?>
-                    <div class="course-card" style="--course-color: <?= htmlspecialchars($couleurDuCours->getCodeHex()) ?>">
+                    <a class="course-card" href="resumes.php?id=<?= $unCours->getId() ?>" style="--course-color: <?= htmlspecialchars($couleurDuCours->getCodeHex()) ?>">
                         <span class="course-card__name"><?= htmlspecialchars($unCours->getNom()) ?></span>
                         <span class="course-card__tile"></span>
-                    </div>
+                    </a>
                 <?php } ?>
             </div>
         <?php } ?>
