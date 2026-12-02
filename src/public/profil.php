@@ -2,9 +2,10 @@
 require_once __DIR__ . '/classes/GestionDB.php';
 require_once __DIR__ . '/classes/Eleves.php';
 require_once __DIR__ . '/classes/ElevesManager.php';
+require_once __DIR__ . '/langue.php';
 
 session_start();
-require_once __DIR__ . '/langue.php';
+
 
 // Page réservée aux élèves connectés
 if (empty($_SESSION["id_eleve"])) {

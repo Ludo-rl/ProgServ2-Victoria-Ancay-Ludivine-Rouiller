@@ -6,10 +6,10 @@ require_once __DIR__ . '/classes/Couleur.php';
 require_once __DIR__ . '/classes/CouleurManager.php';
 require_once __DIR__ . '/classes/Eleves.php';
 require_once __DIR__ . '/classes/ElevesManager.php';
-
+require_once __DIR__ . '/langue.php';
 
 session_start();
-require_once __DIR__ . '/langue.php';
+
 
 if (empty($_SESSION["id_eleve"])) {
     header("Location: login.php");
