@@ -7,174 +7,260 @@
    11. Accueil : tuiles de cours
    ========================================================================== */
 .course-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 24px;
-  margin-top: 24px;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+	gap: 24px;
+	margin-top: 24px;
 }
 
 .course-card {
-  display: block;
-  color: var(--color-text);
+	display: block;
+	color: var(--color-text);
 }
 
 .course-card:hover {
-  text-decoration: none;
+	text-decoration: none;
 }
 
 .course-card__name {
-  display: block;
-  margin-bottom: 13px;
-  font-size: 20px;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
+	display: block;
+	margin-bottom: 13px;
+	font-size: 20px;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
 }
 
 /* La couleur de la tuile vient de la variable --course-color */
 .course-card__tile {
-  display: grid;
-  place-items: center;
-  height: 118px;
-  border-radius: var(--radius-s);
-  background: var(--course-color, var(--color-sage-tint));
-  transition: transform 0.15s, box-shadow 0.15s;
+	display: grid;
+	place-items: center;
+	height: 118px;
+	border-radius: var(--radius-s);
+	background: var(--course-color, var(--color-sage-tint));
+	transition:
+		transform 0.15s,
+		box-shadow 0.15s;
 }
 
 .course-card:hover .course-card__tile {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(38, 59, 52, 0.12);
+	transform: translateY(-2px);
+	box-shadow: 0 6px 16px rgba(38, 59, 52, 0.12);
 }
 
 /* Tuile « Ajouter » */
 .course-card--add .course-card__tile {
-  color: var(--color-primary);
-  background: var(--color-sand);
-  border: 1px dashed var(--color-border);
+	color: var(--color-primary);
+	background: var(--color-sand);
+	border: 1px dashed var(--color-border);
 }
 
 .course-card--add .icon {
-  width: 32px;
-  height: 32px;
-  stroke-width: 1.5;
+	width: 32px;
+	height: 32px;
+	stroke-width: 1.5;
 }
-
 
 /* ==========================================================================
    13. Gestion d'un cours
    ========================================================================== */
 .card__heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-  font-size: 18px;
-  font-weight: 600;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 18px;
+	font-size: 18px;
+	font-weight: 600;
 }
 
 .card__heading .icon {
-  width: 17px;
-  height: 17px;
-  color: var(--color-primary);
+	width: 17px;
+	height: 17px;
+	color: var(--color-primary);
 }
 
 .card--form {
-  margin-bottom: 28px;
+	margin-bottom: 28px;
 }
 
 /* Palette de couleurs : une pastille ronde par couleur.
    Chaque pastille est un bouton radio caché + un label stylé.
    Couleur de la pastille : style="--swatch: #f5e0d2" */
 .swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 8px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-bottom: 8px;
 }
 
 .swatch-option {
-  position: relative;
+	position: relative;
 }
 
 .swatch {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 2px solid transparent;
-  border-radius: 50%;
-  color: var(--color-primary);
-  background: var(--swatch);
-  cursor: pointer;
+	display: grid;
+	place-items: center;
+	width: 38px;
+	height: 38px;
+	border: 2px solid transparent;
+	border-radius: 50%;
+	color: var(--color-primary);
+	background: var(--swatch);
+	cursor: pointer;
 }
 
 .swatch .icon {
-  display: none;
-  width: 16px;
-  height: 16px;
-  stroke-width: 2.25;
+	display: none;
+	width: 16px;
+	height: 16px;
+	stroke-width: 2.25;
 }
 
 .swatch-option input:checked + .swatch {
-  border-color: var(--color-primary);
+	border-color: var(--color-primary);
 }
 
 .swatch-option input:checked + .swatch .icon {
-  display: block;
+	display: block;
 }
 
 .swatch-option input:focus-visible + .swatch {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
+	outline: 2px solid var(--color-primary);
+	outline-offset: 3px;
 }
 
 /* Zone de suppression d'un cours */
 .danger-zone {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 24px;
-  color: var(--color-text);
-  background: var(--color-danger-bg);
-  border: 1px solid var(--color-danger-border);
-  border-radius: var(--radius-l);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+	padding: 24px;
+	color: var(--color-text);
+	background: var(--color-danger-bg);
+	border: 1px solid var(--color-danger-border);
+	border-radius: var(--radius-l);
 }
 
 .danger-zone__title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--color-danger);
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 12px;
+	font-size: 18px;
+	font-weight: 600;
+	color: var(--color-danger);
 }
 
 .danger-zone__tag {
-  margin-top: 12px;
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--color-danger);
+	margin-top: 12px;
+	font-size: 11px;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	color: var(--color-danger);
 }
 
 .danger-zone__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  flex-shrink: 0;
-  width: 230px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	flex-shrink: 0;
+	width: 230px;
 }
 
-
-
 @media (max-width: 860px) {
-  .danger-zone {
-    flex-direction: column;
-    align-items: stretch;
-  }
+	.danger-zone {
+		flex-direction: column;
+		align-items: stretch;
+	}
 
-  .danger-zone__actions {
-    width: 100%;
-  }
+	.danger-zone__actions {
+		width: 100%;
+	}
+}
+
+/* ==========================================================================
+   14. Actions d'une carte de cours (modifier / supprimer) + page de modification
+   ========================================================================== */
+/* La carte est un conteneur : le lien (nom + tuile) + deux boutons posés sur la tuile */
+.course-item {
+	position: relative;
+}
+
+/* Les boutons sont placés en haut à droite de la tuile (hauteur de tuile : 118px) */
+.course-actions {
+	position: absolute;
+	right: 8px;
+	bottom: 78px;
+	z-index: 2;
+	display: flex;
+	gap: 6px;
+}
+
+.course-actions form {
+	margin: 0;
+}
+
+.course-action {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	color: var(--color-text);
+	background: rgba(255, 255, 255, 0.8);
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		transform 0.15s;
+}
+
+.course-action:hover {
+	background: #fff;
+	transform: scale(1.06);
+	text-decoration: none;
+}
+
+.course-action .icon {
+	width: 17px;
+	height: 17px;
+}
+
+.course-action--danger {
+	color: var(--color-danger);
+}
+
+/* Sur ordinateur, les boutons n'apparaissent qu'au survol (ou au clavier) ;
+   sur téléphone/tablette (pas de survol), ils restent toujours visibles. */
+@media (hover: hover) {
+	.course-actions {
+		opacity: 0;
+		transition: opacity 0.15s;
+	}
+
+	.course-item:hover .course-actions,
+	.course-item:focus-within .course-actions {
+		opacity: 1;
+	}
+}
+
+/* Page de modification */
+.form-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.card--danger {
+	border-color: var(--color-danger-border);
+}
+
+.btn--outline-danger {
+	color: var(--color-danger);
+}
+
+.btn--outline-danger:hover {
+	border-color: var(--color-danger);
+	background: #fff;
 }

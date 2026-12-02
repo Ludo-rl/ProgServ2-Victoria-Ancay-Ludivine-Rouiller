@@ -43,7 +43,6 @@ class CoursManager {
     }
 
 
-
     // Un seul cours, seulement s'il appartient à cet élève (sinon null)
     public function findById(int $idCours, int $idEleve): ?Cours {
         $sql = "SELECT id_cours, nom, id_eleve, id_couleur
@@ -77,22 +76,37 @@ class CoursManager {
         $stmt->execute();
     }
 
-    // Modifie le nom et la couleur (le cours doit avoir un id)
+    // Modifie le nom et la couleur (seulement si le cours appartient à l'élève)
     public function modifier(Cours $cours): void {
         $sql = "UPDATE cours SET nom = :nom, id_couleur = :id_couleur
                 WHERE id_cours = :id_cours AND id_eleve = :id_eleve";
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindValue(':nom', $cours->getNom());
         $stmt->bindValue(':id_couleur', $cours->getIdCouleur());
-        //$stmt->bindValue(':id_cours', $cours->getId());
+        $stmt->bindValue(':id_cours', $cours->getId());
         $stmt->bindValue(':id_eleve', $cours->getIdEleve());
         $stmt->execute();
     }
 
-    public function supprimer(int $idCours, int $idEleve): void {
+    // Supprime le cours. La base efface toute seule ses sessions, résumés et fichiers (ON DELETE CASCADE),
+    // mais PAS les fichiers stockés sur le serveur : on renvoie leurs noms pour les effacer du disque.
+    // Liste vide si le cours n'existe pas ou n'est pas à cet élève.
+    public function supprimer(int $idCours, int $idEleve): array {
+        $sql = "SELECT f.chemin_stockage
+                FROM fichier f
+                JOIN cours c ON c.id_cours = f.id_cours
+                WHERE f.id_cours = :id_cours AND c.id_eleve = :id_eleve";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(':id_cours', $idCours);
+        $stmt->bindValue(':id_eleve', $idEleve);
+        $stmt->execute();
+        $fichiers = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
         $stmt = $this->pdo->prepare("DELETE FROM cours WHERE id_cours = :id_cours AND id_eleve = :id_eleve");
         $stmt->bindValue(':id_cours', $idCours);
         $stmt->bindValue(':id_eleve', $idEleve);
         $stmt->execute();
+
+        return $fichiers;
     }
 }
