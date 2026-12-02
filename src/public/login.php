@@ -1,10 +1,11 @@
 <?php
 require_once __DIR__ . '/classes/GestionDB.php';
 require_once __DIR__ . '/classes/Eleves.php';
+require_once __DIR__ . '/langue.php';
 require_once __DIR__ . '/classes/ElevesManager.php';
 
 session_start();
-require_once __DIR__ . '/langue.php';
+
 
 // Déjà connecté : on va directement sur les cours
 if (!empty($_SESSION["id_eleve"])) {

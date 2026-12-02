@@ -10,10 +10,11 @@ require_once __DIR__ . '/classes/Fichier.php';
 require_once __DIR__ . '/classes/SessionCours.php';
 require_once __DIR__ . '/classes/SessionCoursManager.php';
 require_once __DIR__ . '/classes/Resume.php';
+require_once __DIR__ . '/langue.php';
 require_once __DIR__ . '/classes/ResumeManager.php';
 
 session_start();
-require_once __DIR__ . '/langue.php';
+
 
 // Page réservée aux élèves connectés
 if (empty($_SESSION["id_eleve"])) {
