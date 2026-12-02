@@ -1,5 +1,6 @@
 <?php
-require_once '../config.php';
+// Chemin depuis CE fichier (et non depuis la page appelante) : src/public/classes -> src/config.php
+require_once __DIR__ . '/../../config.php';
 
 class GestionDB {
     private PDO $pdo;
