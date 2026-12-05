@@ -12,6 +12,7 @@ CREATE TABLE eleve (
   prenom VARCHAR(100) NOT NULL,
   email VARCHAR(255) NULL UNIQUE,            -- facultatif, unique si renseigné
   mot_de_passe_hash VARCHAR(255) NOT NULL,   -- bcrypt / argon2
+  role ENUM('utilisateur','admin') NOT NULL DEFAULT 'utilisateur',
   date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -30,7 +30,7 @@ class EleveManager {
 
     // Retrouve un élève par son id, sinon null
     public function trouverParId(int $id): ?Eleves {
-        $stmt = $this->pdo->prepare("SELECT id_eleve, identifiant, email, mot_de_passe_hash FROM eleve WHERE id_eleve = :id");
+        $stmt = $this->pdo->prepare("SELECT id_eleve, identifiant, email, mot_de_passe_hash, role, date_creation FROM eleve WHERE id_eleve = :id");
         $stmt->bindValue(':id', $id);
         $stmt->execute();
 
@@ -42,13 +42,15 @@ class EleveManager {
             $ligne["identifiant"],
             $ligne["email"],
             $ligne["mot_de_passe_hash"],
-            (int) $ligne["id_eleve"]
+            (int) $ligne["id_eleve"],
+            $ligne["role"],
+            $ligne["date_creation"]
         );
     }
 
     // Retrouve un élève par son identifiant (pour la connexion), sinon null
     public function trouverParIdentifiant(string $identifiant): ?Eleves {
-        $stmt = $this->pdo->prepare("SELECT id_eleve, identifiant, email, mot_de_passe_hash FROM eleve WHERE identifiant = :identifiant");
+        $stmt = $this->pdo->prepare("SELECT id_eleve, identifiant, email, mot_de_passe_hash, role, date_creation FROM eleve WHERE identifiant = :identifiant");
         $stmt->bindValue(':identifiant', $identifiant);
         $stmt->execute();
 
@@ -60,7 +62,9 @@ class EleveManager {
             $ligne["identifiant"],
             $ligne["email"],
             $ligne["mot_de_passe_hash"],
-            (int) $ligne["id_eleve"]
+            (int) $ligne["id_eleve"],
+            $ligne["role"],
+            $ligne["date_creation"]
         );
     }
 
@@ -68,6 +72,47 @@ class EleveManager {
     public function modifierEmail(int $id, ?string $email): void {
         $stmt = $this->pdo->prepare("UPDATE eleve SET email = :email WHERE id_eleve = :id");
         $stmt->bindValue(':email', $email);
+        $stmt->bindValue(':id', $id);
+        $stmt->execute();
+    }
+
+    // Tous les élèves (pour la page admin), une liste d'objets Eleves
+    public function trouverTous(): array {
+        $stmt = $this->pdo->prepare("SELECT id_eleve, identifiant, email, mot_de_passe_hash, role, date_creation FROM eleve ORDER BY identifiant");
+        $stmt->execute();
+
+        $listeEleves = [];
+        while ($ligne = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $listeEleves[] = new Eleves(
+                $ligne["identifiant"],
+                $ligne["email"],
+                $ligne["mot_de_passe_hash"],
+                (int) $ligne["id_eleve"],
+                $ligne["role"],
+                $ligne["date_creation"]
+            );
+        }
+        return $listeEleves;
+    }
+
+    // Nombre d'administrateurs (pour ne jamais supprimer le dernier)
+    public function compterAdmins(): int {
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM eleve WHERE role = :role");
+        $stmt->bindValue(':role', Eleves::ROLE_ADMIN);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function changerRole(int $id, string $role): void {
+        $stmt = $this->pdo->prepare("UPDATE eleve SET role = :role WHERE id_eleve = :id");
+        $stmt->bindValue(':role', $role);
+        $stmt->bindValue(':id', $id);
+        $stmt->execute();
+    }
+
+    // Supprime l'élève (la base efface ses cours, résumés et fichiers : ON DELETE CASCADE)
+    public function supprimer(int $id): void {
+        $stmt = $this->pdo->prepare("DELETE FROM eleve WHERE id_eleve = :id");
         $stmt->bindValue(':id', $id);
         $stmt->execute();
     }

@@ -81,6 +81,13 @@
                         <use href="#i-user" />
                     </svg>Profil
                 </a>
+                <?php if (isset($eleveConnecte) && $eleveConnecte->estAdmin()) { ?>
+                    <a class="nav__item" href="admin.php">
+                        <svg class="icon">
+                            <use href="#i-user" />
+                        </svg><?= htmlspecialchars(t("admin.titre")) ?>
+                    </a>
+                <?php } ?>
                 <a class="nav__item" href="logout.php">
                     <svg class="icon">
                         <use href="#i-log-out" />

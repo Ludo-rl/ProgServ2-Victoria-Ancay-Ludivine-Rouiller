@@ -24,4 +24,17 @@ class CouleurManager {
         }
         return $listeCouleurs;
     }
+
+    public function creer(Couleur $couleur): void {
+        $stmt = $this->pdo->prepare("INSERT INTO couleur (nom, code_hex) VALUES (:nom, :code_hex)");
+        $stmt->bindValue(':nom', $couleur->getNom());
+        $stmt->bindValue(':code_hex', $couleur->getCodeHex());
+        $stmt->execute();
+    }
+
+    public function supprimer(int $id): void {
+        $stmt = $this->pdo->prepare("DELETE FROM couleur WHERE id_couleur = :id");
+        $stmt->bindValue(':id', $id);
+        $stmt->execute();
+    }
 }
