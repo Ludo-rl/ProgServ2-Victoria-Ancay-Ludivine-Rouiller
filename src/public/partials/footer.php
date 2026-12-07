@@ -1,7 +1,7 @@
             </div>
             <footer class="app-footer">
                 <span>Victoria Ançay · Ludivine Rouiller</span>
-                <span>Projet réalisé dans le cadre de ProgServ2 · HEIG-VD</span>
+                <span><?= htmlspecialchars(t("footer.projet")) ?></span>
             </footer>
             </main>
             </div>

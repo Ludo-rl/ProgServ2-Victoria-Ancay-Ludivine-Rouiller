@@ -9,7 +9,7 @@ class CouleurManager {
 
     // Toutes les couleurs de la palette (une liste d'objets Couleur)
     public function trouverToutes(): array {
-        $stmt = $this->pdo->prepare("SELECT id_couleur, nom, code_hex FROM couleur ORDER BY id_couleur");
+        $stmt = $this->pdo->prepare("SELECT id_couleur, nom, nom_en, code_hex FROM couleur ORDER BY id_couleur");
         $stmt->execute();
 
         $listeCouleurs = [];
@@ -18,7 +18,8 @@ class CouleurManager {
             $couleur = new Couleur(
                 $ligne["nom"],
                 $ligne["code_hex"],
-                (int) $ligne["id_couleur"]
+                (int) $ligne["id_couleur"],
+                $ligne["nom_en"]
             );
             $listeCouleurs[] = $couleur;
         }
@@ -26,8 +27,9 @@ class CouleurManager {
     }
 
     public function creer(Couleur $couleur): void {
-        $stmt = $this->pdo->prepare("INSERT INTO couleur (nom, code_hex) VALUES (:nom, :code_hex)");
+        $stmt = $this->pdo->prepare("INSERT INTO couleur (nom, nom_en, code_hex) VALUES (:nom, :nom_en, :code_hex)");
         $stmt->bindValue(':nom', $couleur->getNom());
+        $stmt->bindValue(':nom_en', $couleur->getNomEn());   // null devient NULL en base
         $stmt->bindValue(':code_hex', $couleur->getCodeHex());
         $stmt->execute();
     }

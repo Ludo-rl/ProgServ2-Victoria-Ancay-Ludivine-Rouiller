@@ -205,4 +205,13 @@ return [
     "admin.flash_role_modifie" => "Le rôle de « %s » a été modifié.",
     "admin.flash_couleur_ajoutee" => "La couleur « %s » a été ajoutée.",
     "admin.flash_couleur_supprimee" => "La couleur a été supprimée.",
+
+    "nav.principale" => "Navigation principale",
+    "nav.prive_titre" => "Votre espace personnel",
+    "nav.prive_texte" => "Seuls vos cours et résumés apparaissent ici.",
+    "footer.projet" => "Projet réalisé dans le cadre de ProgServ2 · HEIG-VD",
+
+    "admin.label_nom_fr" => "Nom en français",
+    "admin.label_nom_en" => "Nom en anglais",
+    "admin.facultatif" => "Facultatif",
 ];

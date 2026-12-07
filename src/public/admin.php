@@ -31,6 +31,7 @@ function valeurPost(string $cle): string {
 
 $erreur = "";
 $nomCouleur = "";          // conservés pour réafficher le formulaire en cas d'erreur
+$nomCouleurEn = "";
 $codeCouleur = "#DFEAD8";
 
 $flash = $_SESSION["flash"] ?? "";   // message de confirmation (affiché une seule fois)
@@ -57,7 +58,14 @@ try {
             } elseif ($cible->estAdmin() && $elevesManager->compterAdmins() <= 1) {
                 $erreur = t("admin.suppr_dernier");
             } else {
-                $elevesManager->supprimer($idCible);
+                $nomsFichiers = $elevesManager->supprimer($idCible);
+                // La base efface les fichiers de ses tables, mais pas ceux stockés sur le serveur
+                foreach ($nomsFichiers as $nomStockage) {
+                    $chemin = __DIR__ . '/../uploads/' . basename($nomStockage);
+                    if (is_file($chemin)) {
+                        unlink($chemin);
+                    }
+                }
                 $_SESSION["flash"] = t("admin.flash_eleve_supprime", $cible->getIdentifiant());
                 header("Location: admin.php");
                 exit;
@@ -86,16 +94,18 @@ try {
             }
         } elseif ($action === "ajouter_couleur") {
             $nomCouleur = valeurPost("nom_couleur");
+            $nomCouleurEn = valeurPost("nom_couleur_en");   // facultatif
             $codeCouleur = strtoupper(valeurPost("code_couleur"));
 
             if ($nomCouleur === "") {
                 $erreur = t("admin.couleur_nom_vide");
-            } elseif (mb_strlen($nomCouleur) > Couleur::NOM_LONGUEUR_MAX) {
+            } elseif (mb_strlen($nomCouleur) > Couleur::NOM_LONGUEUR_MAX || mb_strlen($nomCouleurEn) > Couleur::NOM_LONGUEUR_MAX) {
                 $erreur = t("admin.couleur_nom_long", Couleur::NOM_LONGUEUR_MAX);
             } elseif (!preg_match('/^#[0-9A-F]{6}$/', $codeCouleur)) {
                 $erreur = t("admin.couleur_code");
             } else {
-                $couleurManager->creer(new Couleur($nomCouleur, $codeCouleur));
+                // Nom anglais vide = pas de traduction : le site affichera le nom français
+                $couleurManager->creer(new Couleur($nomCouleur, $codeCouleur, null, $nomCouleurEn === "" ? null : $nomCouleurEn));
                 $_SESSION["flash"] = t("admin.flash_couleur_ajoutee", $nomCouleur);
                 header("Location: admin.php");
                 exit;
@@ -149,128 +159,238 @@ try {
     error_log($e->getMessage());
     $erreur = t("erreur.generale");
 }
+
+// Variables lues par partials/header.php
+$titrePage = t("admin.titre");
+$menuActif = "admin";
+$cssPage = "admin";
+$eleveConnecte = $admin;   // pour afficher le lien « Administration » dans le menu
+$identifiant = $admin->getIdentifiant();
+$nomAffiche = $admin->getNomAffiche();
+
+// Date au format suisse (ex. 25.11.2026)
+function formaterDate(?string $dateSql): string {
+    $horodatage = $dateSql ? strtotime($dateSql) : false;
+    return $horodatage ? date("d.m.Y", $horodatage) : "—";
+}
+require __DIR__ . '/partials/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="<?= htmlspecialchars($langue) ?>">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars(t("admin.titre")) ?> · Central</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-    <link rel="stylesheet" href="css/base.css">
-</head>
+<!-- Icônes propres à cette page -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-users" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24">
+        <circle cx="13.5" cy="6.5" r=".5" />
+        <circle cx="17.5" cy="10.5" r=".5" />
+        <circle cx="8.5" cy="7.5" r=".5" />
+        <circle cx="6.5" cy="12.5" r=".5" />
+        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18" />
+        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+    </symbol>
+</svg>
 
-<body>
-    <h1><?= htmlspecialchars(t("admin.titre")) ?></h1>
-    <p>
-        <?= htmlspecialchars(t("admin.connecte", $admin->getIdentifiant())) ?>
-        <a href="cours.php"><?= htmlspecialchars(t("admin.retour")) ?></a> ·
-        <a href="logout.php"><?= htmlspecialchars(t("nav.deconnexion")) ?></a>
-    </p>
-    <p><small><?= htmlspecialchars(t("admin.note")) ?></small></p>
+<header class="page-header">
+    <div>
+        <nav class="breadcrumb" aria-label="Fil d'Ariane"><?= htmlspecialchars(t("nav.espace")) ?> / <?= htmlspecialchars(t("admin.titre")) ?></nav>
+        <h1 class="page-title"><?= htmlspecialchars(t("admin.titre")) ?></h1>
+        <p class="page-lead"><?= htmlspecialchars(t("admin.connecte", $admin->getIdentifiant())) ?></p>
+    </div>
+</header>
+
+<div class="stack">
+
+    <!-- Rappel : l'admin gère le site, mais ne lit jamais les données des élèves -->
+    <div class="alert alert--info" role="note">
+        <svg class="icon">
+            <use href="#i-lock" />
+        </svg>
+        <div><span class="alert__title"><?= htmlspecialchars(t("admin.note")) ?></span></div>
+    </div>
 
     <?php if ($flash !== "") { ?>
-        <p><?= htmlspecialchars($flash) ?></p>
+        <div class="alert alert--info" role="status">
+            <svg class="icon">
+                <use href="#i-check" />
+            </svg>
+            <div><span class="alert__title"><?= htmlspecialchars($flash) ?></span></div>
+        </div>
     <?php } ?>
 
     <?php if ($erreur !== "") { ?>
-        <p style="color:#B03A2E"><?= htmlspecialchars($erreur) ?></p>
+        <div class="alert alert--danger" role="alert">
+            <svg class="icon">
+                <use href="#i-circle-alert" />
+            </svg>
+            <div><span class="alert__title"><?= htmlspecialchars($erreur) ?></span></div>
+        </div>
     <?php } ?>
 
-    <h2><?= htmlspecialchars(t("admin.stats_titre")) ?></h2>
-    <ul>
-        <li><?= htmlspecialchars(t("admin.stat_comptes", count($eleves))) ?></li>
-        <li><?= htmlspecialchars(t("admin.stat_cours", (int) $totalCours)) ?></li>
-        <li><?= htmlspecialchars(t("admin.stat_couleurs", count($couleurs))) ?></li>
-    </ul>
+    <!-- Statistiques -->
+    <section aria-labelledby="titre-stats">
+        <h2 class="visually-hidden" id="titre-stats"><?= htmlspecialchars(t("admin.stats_titre")) ?></h2>
+        <div class="admin-stats">
+            <div class="admin-stat">
+                <span class="admin-stat__icon"><svg class="icon">
+                        <use href="#i-users" />
+                    </svg></span>
+                <span class="admin-stat__text"><?= htmlspecialchars(t("admin.stat_comptes", count($eleves))) ?></span>
+            </div>
+            <div class="admin-stat">
+                <span class="admin-stat__icon"><svg class="icon">
+                        <use href="#i-book-open" />
+                    </svg></span>
+                <span class="admin-stat__text"><?= htmlspecialchars(t("admin.stat_cours", (int) $totalCours)) ?></span>
+            </div>
+            <div class="admin-stat">
+                <span class="admin-stat__icon"><svg class="icon">
+                        <use href="#i-palette" />
+                    </svg></span>
+                <span class="admin-stat__text"><?= htmlspecialchars(t("admin.stat_couleurs", count($couleurs))) ?></span>
+            </div>
+        </div>
+    </section>
 
-    <h2><?= htmlspecialchars(t("admin.comptes_titre")) ?></h2>
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr>
-                <th><?= htmlspecialchars(t("admin.col_identifiant")) ?></th>
-                <th><?= htmlspecialchars(t("admin.col_role")) ?></th>
-                <th><?= htmlspecialchars(t("admin.col_inscription")) ?></th>
-                <th><?= htmlspecialchars(t("admin.col_cours")) ?></th>
-                <th><?= htmlspecialchars(t("admin.col_actions")) ?></th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($eleves as $eleve) { ?>
-                <tr>
-                    <td>
-                        <?= htmlspecialchars($eleve->getIdentifiant()) ?>
-                        <?= $eleve->getId() === $idAdmin ? htmlspecialchars(t("admin.vous")) : "" ?>
-                    </td>
-                    <td><?= htmlspecialchars($eleve->estAdmin() ? t("admin.role_admin") : t("admin.role_utilisateur")) ?></td>
-                    <td><?= htmlspecialchars((string) $eleve->getDateCreation()) ?></td>
-                    <td><?= (int) $nbCoursParEleve[$eleve->getId()] ?></td>
-                    <td>
-                        <?php if ($eleve->getId() === $idAdmin) { ?>
-                            —
-                        <?php } else { ?>
-                            <form action="admin.php" method="POST" style="display:inline">
-                                <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
-                                <input type="hidden" name="action" value="changer_role">
-                                <input type="hidden" name="id_eleve" value="<?= (int) $eleve->getId() ?>">
-                                <select name="role">
-                                    <option value="<?= Eleves::ROLE_UTILISATEUR ?>" <?= !$eleve->estAdmin() ? "selected" : "" ?>><?= htmlspecialchars(t("admin.role_utilisateur")) ?></option>
-                                    <option value="<?= Eleves::ROLE_ADMIN ?>" <?= $eleve->estAdmin() ? "selected" : "" ?>><?= htmlspecialchars(t("admin.role_admin")) ?></option>
-                                </select>
-                                <button type="submit"><?= htmlspecialchars(t("admin.changer_role")) ?></button>
-                            </form>
-                            <form action="admin.php" method="POST" style="display:inline"
-                                onsubmit="return confirm(<?= htmlspecialchars(json_encode(t("admin.suppr_eleve_confirm")), ENT_QUOTES) ?>);">
-                                <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
-                                <input type="hidden" name="action" value="supprimer_eleve">
-                                <input type="hidden" name="id_eleve" value="<?= (int) $eleve->getId() ?>">
-                                <button type="submit"><?= htmlspecialchars(t("admin.supprimer")) ?></button>
-                            </form>
-                        <?php } ?>
-                    </td>
-                </tr>
-            <?php } ?>
-        </tbody>
-    </table>
+    <!-- Comptes -->
+    <section class="card">
+        <h2 class="card__title"><?= htmlspecialchars(t("admin.comptes_titre")) ?></h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col"><?= htmlspecialchars(t("admin.col_identifiant")) ?></th>
+                        <th scope="col"><?= htmlspecialchars(t("admin.col_role")) ?></th>
+                        <th scope="col"><?= htmlspecialchars(t("admin.col_inscription")) ?></th>
+                        <th scope="col" class="admin-table__num"><?= htmlspecialchars(t("admin.col_cours")) ?></th>
+                        <th scope="col"><?= htmlspecialchars(t("admin.col_actions")) ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($eleves as $eleve) { ?>
+                        <tr>
+                            <td>
+                                <span class="admin-user">
+                                    <span class="avatar"><?= htmlspecialchars(mb_strtoupper(mb_substr($eleve->getIdentifiant(), 0, 1))) ?></span>
+                                    <span class="admin-user__name"><?= htmlspecialchars($eleve->getIdentifiant()) ?></span>
+                                    <?php if ($eleve->getId() === $idAdmin) { ?>
+                                        <span class="admin-you"><?= htmlspecialchars(t("admin.vous")) ?></span>
+                                    <?php } ?>
+                                </span>
+                            </td>
+                            <td>
+                                <?php if ($eleve->estAdmin()) { ?>
+                                    <span class="badge badge--active admin-role"><svg class="icon">
+                                            <use href="#i-shield" />
+                                        </svg><?= htmlspecialchars(t("admin.role_admin")) ?></span>
+                                <?php } else { ?>
+                                    <span class="badge admin-role admin-role--user"><?= htmlspecialchars(t("admin.role_utilisateur")) ?></span>
+                                <?php } ?>
+                            </td>
+                            <td><?= htmlspecialchars(formaterDate($eleve->getDateCreation())) ?></td>
+                            <td class="admin-table__num"><?= (int) $nbCoursParEleve[$eleve->getId()] ?></td>
+                            <td>
+                                <?php if ($eleve->getId() === $idAdmin) { ?>
+                                    <span class="admin-none">—</span>
+                                <?php } else { ?>
+                                    <div class="admin-actions">
+                                        <form class="admin-inline" action="admin.php" method="POST">
+                                            <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
+                                            <input type="hidden" name="action" value="changer_role">
+                                            <input type="hidden" name="id_eleve" value="<?= (int) $eleve->getId() ?>">
+                                            <select class="input admin-select" name="role" aria-label="<?= htmlspecialchars(t("admin.col_role")) ?>">
+                                                <option value="<?= Eleves::ROLE_UTILISATEUR ?>" <?= !$eleve->estAdmin() ? "selected" : "" ?>><?= htmlspecialchars(t("admin.role_utilisateur")) ?></option>
+                                                <option value="<?= Eleves::ROLE_ADMIN ?>" <?= $eleve->estAdmin() ? "selected" : "" ?>><?= htmlspecialchars(t("admin.role_admin")) ?></option>
+                                            </select>
+                                            <button class="btn btn--outline btn--sm" type="submit"><?= htmlspecialchars(t("admin.changer_role")) ?></button>
+                                        </form>
+                                        <form class="admin-inline" action="admin.php" method="POST"
+                                            onsubmit="return confirm(<?= htmlspecialchars(json_encode(t("admin.suppr_eleve_confirm")), ENT_QUOTES) ?>);">
+                                            <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
+                                            <input type="hidden" name="action" value="supprimer_eleve">
+                                            <input type="hidden" name="id_eleve" value="<?= (int) $eleve->getId() ?>">
+                                            <button class="btn btn--outline btn--sm admin-danger admin-icon-btn" type="submit"
+                                                title="<?= htmlspecialchars(t("admin.supprimer")) ?>"
+                                                aria-label="<?= htmlspecialchars(t("admin.supprimer")) ?> <?= htmlspecialchars($eleve->getIdentifiant()) ?>"><svg class="icon">
+                                                    <use href="#i-trash" />
+                                                </svg></button>
+                                        </form>
+                                    </div>
+                                <?php } ?>
+                            </td>
+                        </tr>
+                    <?php } ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
 
-    <h2><?= htmlspecialchars(t("admin.palette_titre")) ?></h2>
-    <ul>
-        <?php foreach ($couleurs as $couleur) { ?>
-            <li>
-                <span style="display:inline-block;width:14px;height:14px;border-radius:50%;
-                             background:<?= htmlspecialchars($couleur->getCodeHex()) ?>"></span>
-                <?= htmlspecialchars($couleur->getNom()) ?>
-                (<?= htmlspecialchars($couleur->getCodeHex()) ?>)
-                <form action="admin.php" method="POST" style="display:inline"
-                    onsubmit="return confirm(<?= htmlspecialchars(json_encode(t("admin.suppr_couleur_confirm")), ENT_QUOTES) ?>);">
-                    <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
-                    <input type="hidden" name="action" value="supprimer_couleur">
-                    <input type="hidden" name="id_couleur" value="<?= (int) $couleur->getId() ?>">
-                    <button type="submit"><?= htmlspecialchars(t("admin.supprimer")) ?></button>
-                </form>
-            </li>
-        <?php } ?>
-    </ul>
+    <!-- Palette de couleurs -->
+    <div class="layout-2col">
+        <section class="card">
+            <h2 class="card__title"><?= htmlspecialchars(t("admin.palette_titre")) ?></h2>
+            <ul class="admin-palette">
+                <?php foreach ($couleurs as $couleur) { ?>
+                    <li class="admin-color">
+                        <span class="admin-color__dot" style="background: <?= htmlspecialchars($couleur->getCodeHex()) ?>"></span>
+                        <span class="admin-color__info">
+                            <span class="admin-color__name"><?= htmlspecialchars($couleur->getNomAffiche($langue)) ?></span>
+                            <span class="admin-color__hex"><?= htmlspecialchars($couleur->getCodeHex()) ?></span>
+                        </span>
+                        <form class="admin-inline" action="admin.php" method="POST"
+                            onsubmit="return confirm(<?= htmlspecialchars(json_encode(t("admin.suppr_couleur_confirm")), ENT_QUOTES) ?>);">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
+                            <input type="hidden" name="action" value="supprimer_couleur">
+                            <input type="hidden" name="id_couleur" value="<?= (int) $couleur->getId() ?>">
+                            <button class="btn btn--outline btn--sm admin-danger" type="submit"
+                                aria-label="<?= htmlspecialchars(t("admin.supprimer")) ?> <?= htmlspecialchars($couleur->getNomAffiche($langue)) ?>"><svg class="icon">
+                                    <use href="#i-trash" />
+                                </svg><?= htmlspecialchars(t("admin.supprimer")) ?></button>
+                        </form>
+                    </li>
+                <?php } ?>
+            </ul>
+        </section>
 
-    <h3><?= htmlspecialchars(t("admin.ajouter_titre")) ?></h3>
-    <form action="admin.php" method="POST">
-        <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
-        <input type="hidden" name="action" value="ajouter_couleur">
+        <section class="card card--form">
+            <h2 class="card__title"><?= htmlspecialchars(t("admin.ajouter_titre")) ?></h2>
+            <form action="admin.php" method="POST">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
+                <input type="hidden" name="action" value="ajouter_couleur">
 
-        <label for="nom_couleur"><?= htmlspecialchars(t("admin.label_nom")) ?></label><br>
-        <input type="text" id="nom_couleur" name="nom_couleur" required
-            maxlength="<?= Couleur::NOM_LONGUEUR_MAX ?>"
-            value="<?= htmlspecialchars($nomCouleur) ?>">
-        <br><br>
+                <div class="field">
+                    <label class="field__label" for="nom_couleur"><?= htmlspecialchars(t("admin.label_nom_fr")) ?></label>
+                    <input class="input" type="text" id="nom_couleur" name="nom_couleur" required
+                        maxlength="<?= Couleur::NOM_LONGUEUR_MAX ?>"
+                        value="<?= htmlspecialchars($nomCouleur) ?>">
+                </div>
 
-        <label for="code_couleur"><?= htmlspecialchars(t("admin.label_couleur")) ?></label><br>
-        <input type="color" id="code_couleur" name="code_couleur"
-            value="<?= htmlspecialchars($codeCouleur) ?>">
-        <br><br>
+                <div class="field">
+                    <label class="field__label" for="nom_couleur_en"><?= htmlspecialchars(t("admin.label_nom_en")) ?>
+                        <span class="field__optional"><?= htmlspecialchars(t("admin.facultatif")) ?></span></label>
+                    <input class="input" type="text" id="nom_couleur_en" name="nom_couleur_en"
+                        maxlength="<?= Couleur::NOM_LONGUEUR_MAX ?>"
+                        value="<?= htmlspecialchars($nomCouleurEn) ?>">
+                </div>
 
-        <button type="submit"><?= htmlspecialchars(t("admin.ajouter_bouton")) ?></button>
-    </form>
-</body>
+                <div class="field">
+                    <label class="field__label" for="code_couleur"><?= htmlspecialchars(t("admin.label_couleur")) ?></label>
+                    <input class="admin-color-input" type="color" id="code_couleur" name="code_couleur"
+                        value="<?= htmlspecialchars($codeCouleur) ?>">
+                </div>
 
-</html>
+                <button class="btn btn--primary" type="submit"><?= htmlspecialchars(t("admin.ajouter_bouton")) ?></button>
+            </form>
+        </section>
+    </div>
+
+</div>
+
+<?php require __DIR__ . '/partials/footer.php'; ?>

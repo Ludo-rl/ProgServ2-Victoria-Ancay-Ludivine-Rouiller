@@ -1,0 +1,250 @@
+/* ==========================================================================
+   Central — page d'administration (admin.css)
+   À charger EN PLUS de base.css, uniquement sur admin.php.
+   ========================================================================== */
+
+/* ---------- Statistiques : trois tuiles ---------- */
+.admin-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+	gap: 16px;
+}
+
+.admin-stat {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 18px 20px;
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-m);
+}
+
+.admin-stat__icon {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 42px;
+	height: 42px;
+	border-radius: 12px;
+	color: var(--color-primary);
+	background: var(--color-sage-tint);
+}
+
+.admin-stat__icon .icon {
+	width: 20px;
+	height: 20px;
+}
+
+.admin-stat__text {
+	font-size: 16px;
+	font-weight: 500;
+	color: var(--color-text);
+}
+
+/* ---------- Tableau des comptes ---------- */
+.admin-table-wrap {
+	margin-top: 18px;
+	overflow-x: auto; /* sur petit écran, le tableau défile au lieu de casser la page */
+}
+
+.admin-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.admin-table th {
+	padding: 0 10px 12px;
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-align: left;
+	text-transform: uppercase;
+	color: var(--color-muted);
+	border-bottom: 1px solid var(--color-border);
+	white-space: nowrap;
+}
+
+.admin-table td {
+	padding: 14px 10px;
+	vertical-align: middle;
+	border-bottom: 1px solid var(--color-border);
+	color: var(--color-text);
+}
+
+.admin-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.admin-table tbody tr:hover {
+	background: var(--color-bg);
+}
+
+.admin-table__num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Identifiant : pastille + nom (+ « vous ») */
+.admin-user {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.admin-user .avatar {
+	width: 34px;
+	height: 34px;
+	font-size: 13px;
+}
+
+.admin-user__name {
+	font-weight: 500;
+}
+
+.admin-you {
+	font-size: 12px;
+	color: var(--color-muted);
+}
+
+/* Rôle : badge */
+.admin-role {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+}
+
+.admin-role .icon {
+	width: 13px;
+	height: 13px;
+}
+
+.admin-role--user {
+	color: var(--color-muted);
+	background: var(--color-sand);
+}
+
+/* ---------- Actions (changer le rôle, supprimer) ---------- */
+.admin-actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	white-space: nowrap; /* sélecteur, bouton « Changer le rôle » et « Supprimer » sur une seule ligne */
+}
+
+.admin-inline {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+
+.admin-none {
+	color: var(--color-muted);
+}
+
+.admin-select {
+	width: 128px;
+	height: 34px;
+	padding: 0 32px 0 12px;
+	font-size: 13px;
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+.admin-danger {
+	gap: 7px;
+	color: var(--color-danger);
+}
+
+.admin-danger .icon {
+	width: 15px;
+	height: 15px;
+}
+
+.admin-icon-btn {
+	/* bouton « Supprimer » réduit à l'icône (dans le tableau) */
+	width: 34px;
+	padding: 0;
+	justify-content: center;
+}
+
+.admin-danger:hover {
+	border-color: var(--color-danger);
+	background: var(--color-danger-bg);
+}
+
+/* ---------- Palette de couleurs ---------- */
+.admin-palette {
+	margin: 18px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.admin-color {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 12px 0;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.admin-color:last-child {
+	border-bottom: 0;
+}
+
+.admin-color__dot {
+	flex: none;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	border: 1px solid rgba(38, 59, 52, 0.12); /* contour léger : les pastels restent visibles */
+}
+
+.admin-color__info {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.admin-color__name {
+	font-weight: 500;
+	color: var(--color-text);
+}
+
+.admin-color__hex {
+	font-family: ui-monospace, "SF Mono", Menlo, monospace;
+	font-size: 12px;
+	color: var(--color-muted);
+}
+
+/* ---------- Formulaire « Ajouter une couleur » ---------- */
+.admin-color-input {
+	display: block;
+	width: 72px;
+	height: 46px;
+	padding: 4px;
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-s);
+	cursor: pointer;
+}
+
+.card--form .field {
+	margin-top: 18px;
+}
+
+.card--form .btn {
+	margin-top: 6px;
+}
+
+/* ---------- Petits écrans : les actions passent les unes sous les autres ---------- */
+@media (max-width: 860px) {
+	.admin-actions {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}

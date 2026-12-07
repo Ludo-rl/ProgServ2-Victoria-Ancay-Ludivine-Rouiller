@@ -201,11 +201,11 @@ require __DIR__ . '/partials/header.php';
                                 <?= $couleur->getId() === $idCouleur ? "checked" : "" ?>>
                             <label class="swatch" for="couleur-<?= $couleur->getId() ?>"
                                 style="--swatch: <?= htmlspecialchars($couleur->getCodeHex()) ?>"
-                                title="<?= htmlspecialchars($couleur->getNom()) ?>">
+                                title="<?= htmlspecialchars($couleur->getNomAffiche($langue)) ?>">
                                 <svg class="icon">
                                     <use href="#i-check" />
                                 </svg>
-                                <span class="visually-hidden"><?= htmlspecialchars($couleur->getNom()) ?></span>
+                                <span class="visually-hidden"><?= htmlspecialchars($couleur->getNomAffiche($langue)) ?></span>
                             </label>
                         </div>
                     <?php } ?>

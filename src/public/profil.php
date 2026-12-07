@@ -32,6 +32,7 @@ try {
         exit;
     }
 
+    $eleveConnecte = $eleve;   // le menu (header.php) en a besoin pour le lien « Administration »
     $identifiant = $eleve->getIdentifiant();
     $nomAffiche = $eleve->getNomAffiche();
     $email = $eleve->getEmail() ?? "";

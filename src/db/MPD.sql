@@ -101,3 +101,15 @@ ALTER TABLE eleve
 UPDATE eleve SET role = 'admin' WHERE identifiant = 'victoria.ancay';
 
 SELECT id_eleve, identifiant, role FROM eleve;
+
+ALTER TABLE couleur
+  ADD COLUMN nom_en VARCHAR(50) DEFAULT NULL AFTER nom;
+
+-- Traduction des 5 couleurs de départ (repérées par leur code, pas par leur nom)
+UPDATE couleur SET nom_en = 'Sage green'  WHERE code_hex = '#9CAF88';
+UPDATE couleur SET nom_en = 'Peach'       WHERE code_hex = '#F5E0D2';
+UPDATE couleur SET nom_en = 'Lilac'       WHERE code_hex = '#E7E1F2';
+UPDATE couleur SET nom_en = 'Sky blue'    WHERE code_hex = '#DFEAF0';
+UPDATE couleur SET nom_en = 'Soft yellow' WHERE code_hex = '#F5EDCF';
+
+SELECT id_couleur, nom, nom_en, code_hex FROM couleur;
