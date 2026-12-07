@@ -53,6 +53,9 @@
         <symbol id="i-check" viewBox="0 0 24 24">
             <path d="M20 6 9 17l-5-5" />
         </symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24">
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+        </symbol>
         <symbol id="i-log-out" viewBox="0 0 24 24">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
             <polyline points="16 17 21 12 16 7" />
@@ -69,29 +72,29 @@
                         <use href="#i-book-open" />
                     </svg></span>Central
             </a>
-            <p class="sidebar__label">Mon espace</p>
-            <nav class="nav" aria-label="Navigation principale">
+            <p class="sidebar__label"><?= htmlspecialchars(t("nav.espace")) ?></p>
+            <nav class="nav" aria-label="<?= htmlspecialchars(t("nav.principale")) ?>">
                 <a class="nav__item" href="cours.php" <?= $menuActif === "cours" ? 'aria-current="page"' : "" ?>>
                     <svg class="icon">
                         <use href="#i-grid" />
-                    </svg>Mes cours
+                    </svg><?= htmlspecialchars(t("nav.cours")) ?>
                 </a>
                 <a class="nav__item" href="profil.php" <?= $menuActif === "profil" ? 'aria-current="page"' : "" ?>>
                     <svg class="icon">
                         <use href="#i-user" />
-                    </svg>Profil
+                    </svg><?= htmlspecialchars(t("nav.profil")) ?>
                 </a>
                 <?php if (isset($eleveConnecte) && $eleveConnecte->estAdmin()) { ?>
-                    <a class="nav__item" href="admin.php">
+                    <a class="nav__item" href="admin.php" <?= $menuActif === "admin" ? 'aria-current="page"' : "" ?>>
                         <svg class="icon">
-                            <use href="#i-user" />
+                            <use href="#i-shield" />
                         </svg><?= htmlspecialchars(t("admin.titre")) ?>
                     </a>
                 <?php } ?>
                 <a class="nav__item" href="logout.php">
                     <svg class="icon">
                         <use href="#i-log-out" />
-                    </svg>Se déconnecter
+                    </svg><?= htmlspecialchars(t("nav.deconnexion")) ?>
                 </a>
             </nav>
             <div class="sidebar__footer">
@@ -99,8 +102,8 @@
                     <svg class="icon">
                         <use href="#i-lock" />
                     </svg>
-                    <strong>Votre espace personnel</strong>
-                    <p>Seuls vos cours et résumés apparaissent ici.</p>
+                    <strong><?= htmlspecialchars(t("nav.prive_titre")) ?></strong>
+                    <p><?= htmlspecialchars(t("nav.prive_texte")) ?></p>
                 </div>
                 <?php require __DIR__ . '/langue-switch.php'; ?>
                 <div class="user">

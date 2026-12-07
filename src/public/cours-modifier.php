@@ -44,6 +44,7 @@ try {
         header("Location: login.php");
         exit;
     }
+    $eleveConnecte = $eleve;   // le menu (header.php) en a besoin pour le lien « Administration »
     $nomAffiche = $eleve->getNomAffiche();
     $identifiant = $eleve->getIdentifiant();
 
@@ -125,7 +126,9 @@ require __DIR__ . '/partials/header.php';
     <section class="card card--form">
         <?php if ($erreur !== "") { ?>
             <div class="alert alert--danger" role="alert">
-                <svg class="icon"><use href="#i-circle-alert" /></svg>
+                <svg class="icon">
+                    <use href="#i-circle-alert" />
+                </svg>
                 <div><span class="alert__title"><?= htmlspecialchars($erreur) ?></span></div>
             </div>
         <?php } ?>
@@ -152,9 +155,11 @@ require __DIR__ . '/partials/header.php';
                                 <?= $couleur->getId() === $idCouleur ? "checked" : "" ?>>
                             <label class="swatch" for="couleur-<?= $couleur->getId() ?>"
                                 style="--swatch: <?= htmlspecialchars($couleur->getCodeHex()) ?>"
-                                title="<?= htmlspecialchars($couleur->getNom()) ?>">
-                                <svg class="icon"><use href="#i-check" /></svg>
-                                <span class="visually-hidden"><?= htmlspecialchars($couleur->getNom()) ?></span>
+                                title="<?= htmlspecialchars($couleur->getNomAffiche($langue)) ?>">
+                                <svg class="icon">
+                                    <use href="#i-check" />
+                                </svg>
+                                <span class="visually-hidden"><?= htmlspecialchars($couleur->getNomAffiche($langue)) ?></span>
                             </label>
                         </div>
                     <?php } ?>
@@ -172,11 +177,11 @@ require __DIR__ . '/partials/header.php';
     <section class="card card--danger">
         <h2 class="card__title"><?= htmlspecialchars(t("cours_modif.suppr_titre")) ?></h2>
         <p class="card__subtitle"><?= htmlspecialchars(t("cours_modif.suppr_texte")) ?></p>
-        <form action="cours-modifier.php" method="POST"
+        <form action="cours-modifier.php" method="POST" style="margin-top: 16px"
             onsubmit="return confirm(<?= htmlspecialchars(json_encode(t("cours_modif.suppr_confirm", $coursActuel->getNom())), ENT_QUOTES) ?>);">
             <input type="hidden" name="action" value="supprimer">
             <input type="hidden" name="id_cours" value="<?= $idCours ?>">
-            <button class="btn btn--outline-danger" type="submit"><?= htmlspecialchars(t("cours_modif.suppr_bouton")) ?></button>
+            <button class="btn btn--outline btn--outline-danger" type="submit"><?= htmlspecialchars(t("cours_modif.suppr_bouton")) ?></button>
         </form>
     </section>
 

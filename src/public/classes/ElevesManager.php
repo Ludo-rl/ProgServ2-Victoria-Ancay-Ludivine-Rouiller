@@ -110,10 +110,22 @@ class EleveManager {
         $stmt->execute();
     }
 
-    // Supprime l'élève (la base efface ses cours, résumés et fichiers : ON DELETE CASCADE)
-    public function supprimer(int $id): void {
+    // Supprime l'élève. La base efface ses cours, résumés et fichiers (ON DELETE CASCADE),
+    // mais PAS les fichiers stockés sur le serveur : on renvoie leurs noms pour les effacer du disque.
+    public function supprimer(int $id): array {
+        $sql = "SELECT f.chemin_stockage
+                FROM fichier f
+                JOIN cours c ON c.id_cours = f.id_cours
+                WHERE c.id_eleve = :id";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(':id', $id);
+        $stmt->execute();
+        $fichiers = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
         $stmt = $this->pdo->prepare("DELETE FROM eleve WHERE id_eleve = :id");
         $stmt->bindValue(':id', $id);
         $stmt->execute();
+
+        return $fichiers;
     }
 }

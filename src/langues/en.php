@@ -201,4 +201,13 @@ return [
     "admin.flash_role_modifie" => "The role of \"%s\" has been changed.",
     "admin.flash_couleur_ajoutee" => "The colour \"%s\" has been added.",
     "admin.flash_couleur_supprimee" => "The colour has been deleted.",
+
+    "nav.principale" => "Main navigation",
+    "nav.prive_titre" => "Your personal space",
+    "nav.prive_texte" => "Only your courses and summaries appear here.",
+    "footer.projet" => "Project carried out as part of ProgServ2 · HEIG-VD",
+
+    "admin.label_nom_fr" => "Name in French",
+    "admin.label_nom_en" => "Name in English",
+    "admin.facultatif" => "Optional",
 ];
