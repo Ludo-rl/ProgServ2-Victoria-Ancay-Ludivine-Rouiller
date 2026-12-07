@@ -109,4 +109,12 @@ class CoursManager {
 
         return $fichiers;
     }
+
+    // Nombre de cours d'un élève (l'admin ne voit que ce nombre)
+    public function compterParEleve(int $idEleve): int {
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM cours WHERE id_eleve = :id_eleve");
+        $stmt->bindValue(':id_eleve', $idEleve);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
+    }
 }
