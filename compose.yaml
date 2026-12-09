@@ -8,7 +8,9 @@ services:
       context: .
       dockerfile_inline: |
         FROM php:8.5-apache
+        COPY --from=axllent/mailpit:v1.30 /mailpit /usr/local/bin/mailpit
         RUN docker-php-ext-install -j$(nproc) pdo_mysql
+        RUN echo 'sendmail_path = "/usr/local/bin/mailpit sendmail --smtp-addr mailpit:1025"' > /usr/local/etc/php/conf.d/mail.ini
     ports:
       - 8080:80
     volumes:
