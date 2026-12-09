@@ -3,6 +3,7 @@ require_once __DIR__ . '/classes/GestionDB.php';
 require_once __DIR__ . '/classes/Eleves.php';
 require_once __DIR__ . '/classes/ElevesManager.php';
 require_once __DIR__ . '/langue.php';
+require_once __DIR__ . '/classes/Mailer.php';
 
 session_start();
 
@@ -53,6 +54,16 @@ try {
             $hash = password_hash($motDePasse, PASSWORD_DEFAULT);   // on ne stocke jamais le mot de passe en clair
             $nouvelEleve = new Eleves($identifiant, $email === "" ? null : $email, $hash);
             $idEleve = $elevesManager->creer($nouvelEleve);
+
+            // E-mail de bienvenue, seulement si l'élève a donné son e-mail.
+            // Si l'envoi échoue, le compte reste créé : on ne bloque pas l'inscription pour ça.
+            if ($nouvelEleve->getEmail() !== null) {
+                (new Mailer())->envoyer(
+                    $nouvelEleve->getEmail(),
+                    "Bienvenue sur Central",
+                    "Bonjour " . $nouvelEleve->getNomAffiche() . ",\n\nVotre compte Central a bien été créé."
+                );
+            }
 
             session_regenerate_id(true);
             $_SESSION["id_eleve"] = $idEleve;
