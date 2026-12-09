@@ -25,7 +25,9 @@ jamais en clair. Un mot de passe minimum de 8 caractères est exigé.
 **Isolation des données** : chaque session est privée. Une élève ne peut voir ni
 modifier les cours et résumés d'une autre élève.
 
-**Mot de passe oublié** :réinitialisation par e-mail pour en créer un nouveau.
+**Mot de passe oublié** : réinitialisation par e-mail pour en créer un nouveau.
+
+**Administrateur et user** : une fonction pour l'attribution des rôles avec administrateur qui a accès à qui a créé un compte s'il reste user ou devient administrateur ou s'il faut supprimer le compte. L'administrateur peut aussi supprimer, modifier et ajouter une nouvelle couleur à la palette sinon les deux rôles ont les mêmes fonctionnalités et ce seront surtout les deux personnes créant l'application sauf si demande et exception.
 
 #### 1.2 Page d'accueil
 

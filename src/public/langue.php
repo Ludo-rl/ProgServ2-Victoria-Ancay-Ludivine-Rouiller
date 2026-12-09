@@ -6,14 +6,13 @@
 const LANGUES_DISPONIBLES = ["fr" => "Français", "en" => "English"];
 const LANGUE_PAR_DEFAUT = "fr";
 
-// Durée de vie du cookie : 30 jours (en secondes)
+
 const DUREE_COOKIE_LANGUE = 30 * 24 * 60 * 60;
 
-// 1. Langue par défaut
+
 $langue = LANGUE_PAR_DEFAUT;
 
 // 2. Si un cookie existe et qu'il est valide, on l'utilise.
-//    On accepte seulement les codes de la liste (jamais une valeur libre).
 if (isset($_COOKIE["langue"]) && array_key_exists($_COOKIE["langue"], LANGUES_DISPONIBLES)) {
     $langue = $_COOKIE["langue"];
 }
