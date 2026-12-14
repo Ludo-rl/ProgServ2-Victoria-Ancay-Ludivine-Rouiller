@@ -116,6 +116,9 @@ try {
             if (count($couleurManager->trouverToutes()) <= 1) {
                 // Sans couleur, personne ne pourrait créer de cours
                 $erreur = t("admin.couleur_derniere");
+            } elseif ($couleurManager->nombreCours($idCouleur) > 0) {
+                // Vérifié ici aussi : on ne dépend pas seulement de la clé étrangère de la base
+                $erreur = t("admin.couleur_utilisee");
             } else {
                 $couleurManager->supprimer($idCouleur);
                 $_SESSION["flash"] = t("admin.flash_couleur_supprimee");
@@ -144,11 +147,13 @@ try {
 $eleves = [];
 $couleurs = [];
 $nbCoursParEleve = [];
+$usageCouleurs = [];   // id_couleur => nombre de cours qui l'utilisent
 $totalCours = 0;
 
 try {
     $eleves = $elevesManager->trouverTous();
     $couleurs = $couleurManager->trouverToutes();
+    $usageCouleurs = $couleurManager->compterCoursParCouleur();
 
     foreach ($eleves as $eleve) {
         // Seulement un NOMBRE de cours : l'admin ne lit jamais les résumés ni les fichiers
@@ -337,23 +342,32 @@ require __DIR__ . '/partials/header.php';
         <section class="card">
             <h2 class="card__title"><?= htmlspecialchars(t("admin.palette_titre")) ?></h2>
             <ul class="admin-palette">
-                <?php foreach ($couleurs as $couleur) { ?>
+                <?php foreach ($couleurs as $couleur) {
+                    $nbUtilisations = $usageCouleurs[$couleur->getId()] ?? 0;
+                ?>
                     <li class="admin-color">
                         <span class="admin-color__dot" style="background: <?= htmlspecialchars($couleur->getCodeHex()) ?>"></span>
                         <span class="admin-color__info">
                             <span class="admin-color__name"><?= htmlspecialchars($couleur->getNomAffiche($langue)) ?></span>
                             <span class="admin-color__hex"><?= htmlspecialchars($couleur->getCodeHex()) ?></span>
+                            <?php if ($nbUtilisations === 0) { ?>
+                                <span class="admin-color__usage admin-color__usage--libre"><?= htmlspecialchars(t("admin.couleur_libre")) ?></span>
+                            <?php } else { ?>
+                                <span class="admin-color__usage"><?= htmlspecialchars($nbUtilisations === 1 ? t("admin.couleur_nb_un") : t("admin.couleur_nb", $nbUtilisations)) ?></span>
+                            <?php } ?>
                         </span>
-                        <form class="admin-inline" action="admin.php" method="POST"
-                            onsubmit="return confirm(<?= htmlspecialchars(json_encode(t("admin.suppr_couleur_confirm")), ENT_QUOTES) ?>);">
-                            <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
-                            <input type="hidden" name="action" value="supprimer_couleur">
-                            <input type="hidden" name="id_couleur" value="<?= (int) $couleur->getId() ?>">
-                            <button class="btn btn--outline btn--sm admin-danger" type="submit"
-                                aria-label="<?= htmlspecialchars(t("admin.supprimer")) ?> <?= htmlspecialchars($couleur->getNomAffiche($langue)) ?>"><svg class="icon">
-                                    <use href="#i-trash" />
-                                </svg><?= htmlspecialchars(t("admin.supprimer")) ?></button>
-                        </form>
+                        <?php if ($nbUtilisations === 0) { ?>
+                            <form class="admin-inline" action="admin.php" method="POST"
+                                onsubmit="return confirm(<?= htmlspecialchars(json_encode(t("admin.suppr_couleur_confirm")), ENT_QUOTES) ?>);">
+                                <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
+                                <input type="hidden" name="action" value="supprimer_couleur">
+                                <input type="hidden" name="id_couleur" value="<?= (int) $couleur->getId() ?>">
+                                <button class="btn btn--outline btn--sm admin-danger" type="submit"
+                                    aria-label="<?= htmlspecialchars(t("admin.supprimer")) ?> <?= htmlspecialchars($couleur->getNomAffiche($langue)) ?>"><svg class="icon">
+                                        <use href="#i-trash" />
+                                    </svg><?= htmlspecialchars(t("admin.supprimer")) ?></button>
+                            </form>
+                        <?php } ?>
                     </li>
                 <?php } ?>
             </ul>

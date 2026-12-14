@@ -221,6 +221,17 @@
 	color: var(--color-muted);
 }
 
+.admin-color__usage {
+	margin-top: 2px;
+	font-size: 12px;
+	color: var(--color-muted);
+}
+
+.admin-color__usage--libre {
+	color: var(--color-primary);
+	font-weight: 500;
+}
+
 /* ---------- Formulaire « Ajouter une couleur » ---------- */
 .admin-color-input {
 	display: block;

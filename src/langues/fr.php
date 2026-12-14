@@ -214,4 +214,8 @@ return [
     "admin.label_nom_fr" => "Nom en français",
     "admin.label_nom_en" => "Nom en anglais",
     "admin.facultatif" => "Facultatif",
+
+    "admin.couleur_libre" => "Non utilisée : peut être supprimée",
+    "admin.couleur_nb_un" => "Utilisée par 1 cours",
+    "admin.couleur_nb" => "Utilisée par %d cours",
 ];
