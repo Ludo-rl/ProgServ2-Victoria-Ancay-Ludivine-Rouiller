@@ -210,4 +210,8 @@ return [
     "admin.label_nom_fr" => "Name in French",
     "admin.label_nom_en" => "Name in English",
     "admin.facultatif" => "Optional",
+
+    "admin.couleur_libre" => "Not in use: can be deleted",
+    "admin.couleur_nb_un" => "Used by 1 course",
+    "admin.couleur_nb" => "Used by %d courses",
 ];
