@@ -41,11 +41,13 @@ try {
         // NETTOYAGE
         $email = trim($_POST["email"] ?? "");
 
-        // VALIDATION côté serveur (l'e-mail est facultatif)
-        if ($email !== "" && (mb_strlen($email) > Eleves::EMAIL_LONGUEUR_MAX || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
+        // VALIDATION côté serveur (l'e-mail est obligatoire : il sert à récupérer le mot de passe)
+        if ($email === "") {
+            $erreur = t("profil.erreur_email_vide");
+        } elseif (mb_strlen($email) > Eleves::EMAIL_LONGUEUR_MAX || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $erreur = t("profil.erreur_email");
         } else {
-            $elevesManager->modifierEmail($idEleve, $email === "" ? null : $email);
+            $elevesManager->modifierEmail($idEleve, $email);
             header("Location: profil.php?ok=1");   // évite le double envoi au rechargement
             exit;
         }

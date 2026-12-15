@@ -10,7 +10,7 @@ CREATE TABLE eleve (
   id_eleve INT AUTO_INCREMENT PRIMARY KEY,
   identifiant VARCHAR(50) NOT NULL UNIQUE,   -- insensible à la casse par défaut
   prenom VARCHAR(100) NOT NULL,
-  email VARCHAR(255) NULL UNIQUE,            -- facultatif, unique si renseigné
+  email VARCHAR(255) NOT NULL UNIQUE,        -- obligatoire : sert à récupérer le mot de passe
   mot_de_passe_hash VARCHAR(255) NOT NULL,   -- bcrypt / argon2
   role ENUM('utilisateur','admin') NOT NULL DEFAULT 'utilisateur',
   date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
