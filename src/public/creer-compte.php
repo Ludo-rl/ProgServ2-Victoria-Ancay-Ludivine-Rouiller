@@ -42,17 +42,17 @@ try {
             $erreurs["mot_de_passe"] = t("creer.erreur_mdp_court", Eleves::MOT_DE_PASSE_LONGUEUR_MIN);
         }
 
-        // 3. E-mail : facultatif, mais correct s'il est rempli
-        if ($email !== "") {
-            if (mb_strlen($email) > Eleves::EMAIL_LONGUEUR_MAX || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $erreurs["email"] = t("creer.erreur_email");
-            }
+        // 3. E-mail : obligatoire (il sert à récupérer le mot de passe) et valide
+        if ($email === "") {
+            $erreurs["email"] = t("creer.erreur_email_vide");
+        } elseif (mb_strlen($email) > Eleves::EMAIL_LONGUEUR_MAX || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $erreurs["email"] = t("creer.erreur_email");
         }
 
         // Aucune erreur : on enregistre l'élève puis on le connecte
         if (implode("", $erreurs) === "") {
             $hash = password_hash($motDePasse, PASSWORD_DEFAULT);   // on ne stocke jamais le mot de passe en clair
-            $nouvelEleve = new Eleves($identifiant, $email === "" ? null : $email, $hash);
+            $nouvelEleve = new Eleves($identifiant, $email, $hash);
             $idEleve = $elevesManager->creer($nouvelEleve);
 
             // E-mail de bienvenue, seulement si l'élève a donné son e-mail.
@@ -170,10 +170,8 @@ try {
                 </div>
 
                 <div class="field">
-                    <label class="field__label" for="email"><?= htmlspecialchars(t("creer.email")) ?>
-                        <span class="field__optional"><?= htmlspecialchars(t("creer.facultatif")) ?></span>
-                    </label>
-                    <input class="input<?= $erreurs["email"] !== "" ? " is-invalid" : "" ?>" type="email" id="email" name="email"
+                    <label class="field__label" for="email"><?= htmlspecialchars(t("creer.email")) ?></label>
+                    <input class="input<?= $erreurs["email"] !== "" ? " is-invalid" : "" ?>" type="email" id="email" name="email" required
                         maxlength="<?= Eleves::EMAIL_LONGUEUR_MAX ?>"
                         autocomplete="email"
                         placeholder="<?= htmlspecialchars(t("creer.email_placeholder")) ?>"

@@ -70,7 +70,7 @@ return [
     "profil.infos_titre" => "Informations du compte",
     "profil.identifiant" => "Identifiant unique",
     "profil.identifiant_aide" => "Votre identifiant est utilisé pour vous connecter.",
-    "profil.email" => "Adresse e-mail · facultative",
+    "profil.email" => "Adresse e-mail",
     "profil.email_placeholder" => "Votre adresse e-mail",
     "profil.email_aide" => "Cette adresse permet la récupération du mot de passe.",
     "profil.enregistrer" => "Enregistrer",
@@ -249,4 +249,7 @@ return [
     "nouveau.redemander" => "Demander un nouveau lien",
     "bienvenue.mail_sujet" => "Bienvenue sur Central",
     "bienvenue.mail_texte" => "Votre compte Central a bien été créé. Vous pouvez dès maintenant ajouter vos cours et vos résumés.",
+
+    "creer.erreur_email_vide" => "Veuillez saisir votre adresse e-mail.",
+    "profil.erreur_email_vide" => "Veuillez saisir votre adresse e-mail.",
 ];

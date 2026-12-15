@@ -66,7 +66,7 @@ return [
     "profil.infos_titre" => "Account details",
     "profil.identifiant" => "Unique username",
     "profil.identifiant_aide" => "Your username is used to log in.",
-    "profil.email" => "Email address · optional",
+    "profil.email" => "Email address",
     "profil.email_placeholder" => "Your email address",
     "profil.email_aide" => "This address lets you recover your password.",
     "profil.enregistrer" => "Save",
@@ -245,4 +245,7 @@ return [
     "nouveau.redemander" => "Request a new link",
     "bienvenue.mail_sujet" => "Welcome to Central",
     "bienvenue.mail_texte" => "Your Central account has been created. You can now add your courses and summaries.",
+
+    "creer.erreur_email_vide" => "Please enter your email address.",
+    "profil.erreur_email_vide" => "Please enter your email address.",
 ];
