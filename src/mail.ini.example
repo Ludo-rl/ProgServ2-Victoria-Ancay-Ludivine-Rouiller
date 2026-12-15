@@ -1,0 +1,25 @@
+; Configuration de l'envoi d'e-mails (lue par classes/Mailer.php).
+; Copie ce fichier en "mail.ini" (même dossier) puis adapte les valeurs.
+; mail.ini n'est JAMAIS commité (il contient un mot de passe en production).
+
+; ---------- Développement local : Mailpit ----------
+host = "mailpit"
+port = 1025
+authentication = false
+username = ""
+password = ""
+from_email = "no-reply@central.localhost"
+from_name = "Central"
+; Adresse du site, utilisée pour fabriquer les liens dans les e-mails
+base_url = "http://127.0.0.1:8080/src/public"
+
+; ---------- Production : Infomaniak ----------
+; Sur le serveur, remplace les lignes ci-dessus par celles-ci (sans le ";") :
+; host = "mail.infomaniak.com"
+; port = 465
+; authentication = true
+; username = "l-adresse-creee-chez-infomaniak@ton-domaine.ch"
+; password = "le-mot-de-passe-de-cette-adresse"
+; from_email = "l-adresse-creee-chez-infomaniak@ton-domaine.ch"
+; from_name = "Central"
+; base_url = "https://central.eclypse-photograohy.ch"
