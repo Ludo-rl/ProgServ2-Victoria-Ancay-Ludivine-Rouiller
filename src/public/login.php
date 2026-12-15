@@ -17,6 +17,7 @@ $gestionDB = new GestionDB();
 $elevesManager = new EleveManager($gestionDB->getPdo());
 
 $erreur = "";
+$motDePasseChange = isset($_GET["reinit"]);   // on arrive depuis « nouveau mot de passe » : message de succès
 $identifiant = "";   // conservé pour réafficher le formulaire en cas d'erreur
 
 try {
@@ -62,6 +63,9 @@ try {
             <line x1="12" x2="12" y1="8" y2="12" />
             <line x1="12" x2="12.01" y1="16" y2="16" />
         </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+            <path d="M20 6 9 17l-5-5" />
+        </symbol>
         <symbol id="i-arrow-right" viewBox="0 0 24 24">
             <path d="M5 12h14" />
             <path d="m12 5 7 7-7 7" />
@@ -84,6 +88,15 @@ try {
             <h1 class="auth__title"><?= htmlspecialchars(t("login.titre")) ?></h1>
             <p class="auth__lead"><?= htmlspecialchars(t("login.intro")) ?></p>
 
+            <?php if ($motDePasseChange) { ?>
+                <div class="alert alert--success" role="status">
+                    <svg class="icon">
+                        <use href="#i-check" />
+                    </svg>
+                    <div><span class="alert__title"><?= htmlspecialchars(t("login.reinit_ok_titre")) ?></span><span class="auth__detail"><?= htmlspecialchars(t("login.reinit_ok_detail")) ?></span></div>
+                </div>
+            <?php } ?>
+
             <form action="login.php" method="POST">
                 <div class="field">
                     <label class="field__label" for="identifiant"><?= htmlspecialchars(t("login.identifiant")) ?></label>
@@ -105,6 +118,7 @@ try {
                             </svg>
                         </button>
                     </div>
+                    <p class="auth__forgot"><a href="mot-de-passe-oublie.php"><?= htmlspecialchars(t("login.mdp_oublie")) ?></a></p>
                 </div>
 
                 <?php if ($erreur !== "") { ?>

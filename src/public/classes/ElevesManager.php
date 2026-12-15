@@ -68,6 +68,34 @@ class EleveManager {
         );
     }
 
+    // Retrouve un élève par son e-mail (pour « mot de passe oublié »), sinon null
+    public function trouverParEmail(string $email): ?Eleves {
+        $stmt = $this->pdo->prepare("SELECT id_eleve, identifiant, email, mot_de_passe_hash, role, date_creation FROM eleve WHERE email = :email");
+        $stmt->bindValue(':email', $email);
+        $stmt->execute();
+
+        $ligne = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($ligne === false) {
+            return null;
+        }
+        return new Eleves(
+            $ligne["identifiant"],
+            $ligne["email"],
+            $ligne["mot_de_passe_hash"],
+            (int) $ligne["id_eleve"],
+            $ligne["role"],
+            $ligne["date_creation"]
+        );
+    }
+
+    // Enregistre un nouveau mot de passe (on reçoit déjà le HASH, jamais le mot de passe en clair)
+    public function changerMotDePasse(int $id, string $hash): void {
+        $stmt = $this->pdo->prepare("UPDATE eleve SET mot_de_passe_hash = :hash WHERE id_eleve = :id");
+        $stmt->bindValue(':hash', $hash);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
     // Modifie l'e-mail d'un élève (null = pas d'e-mail)
     public function modifierEmail(int $id, ?string $email): void {
         $stmt = $this->pdo->prepare("UPDATE eleve SET email = :email WHERE id_eleve = :id");

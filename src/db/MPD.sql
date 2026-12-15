@@ -82,15 +82,15 @@ CREATE TABLE acces_partage (
 );
 
 -- ------------------------------------------------------------
--- OPTIONNEL : "Mot de passe oublié ?"
--- CREATE TABLE reinitialisation_mdp (
---   id_reinit INT AUTO_INCREMENT PRIMARY KEY,
---   token VARCHAR(100) NOT NULL UNIQUE,
---   expiration TIMESTAMP NOT NULL,
---   utilise BOOLEAN NOT NULL DEFAULT FALSE,
---   id_eleve INT NOT NULL,
---   FOREIGN KEY (id_eleve) REFERENCES eleve(id_eleve) ON DELETE CASCADE
--- );
+-- Demandes « Mot de passe oublié » (voir aussi migration-reinitialisation-mdp.sql)
+CREATE TABLE reinitialisation_mdp (
+  id_reinit INT AUTO_INCREMENT PRIMARY KEY,
+  token_hash CHAR(64) NOT NULL UNIQUE,          -- empreinte SHA-256 du jeton (jamais le jeton lui-même)
+  expiration DATETIME NOT NULL,                 -- le lien ne marche plus après cette date
+  date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id_eleve INT NOT NULL,
+  CONSTRAINT fk_reinit_eleve FOREIGN KEY (id_eleve) REFERENCES eleve(id_eleve) ON DELETE CASCADE
+) ENGINE=InnoDB;
 
 -- À exécuter UNE FOIS sur une base déjà créée (phpMyAdmin > SQL).
 -- Les nouvelles installations utilisent MPD.sql, qui contient déjà la colonne.

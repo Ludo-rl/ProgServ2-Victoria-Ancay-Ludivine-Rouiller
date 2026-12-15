@@ -55,6 +55,30 @@
   font-weight: 400;
 }
 
+.auth__forgot {
+  margin: 8px 0 0;
+  font-size: 13px;
+  text-align: right;
+}
+
+.auth__forgot a {
+  font-weight: 500;
+}
+
+.alert--success {
+  color: var(--color-muted);
+  background: var(--color-sage-tint);
+}
+
+.auth__title + .alert {
+  margin-top: 24px;
+}
+
+.alert--success .alert__title,
+.alert--success .icon {
+  color: var(--color-primary);
+}
+
 .auth__alt {
   margin-top: 22px;
   font-size: 13px;

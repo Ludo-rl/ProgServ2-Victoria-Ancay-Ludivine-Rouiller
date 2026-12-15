@@ -58,11 +58,17 @@ try {
             // E-mail de bienvenue, seulement si l'élève a donné son e-mail.
             // Si l'envoi échoue, le compte reste créé : on ne bloque pas l'inscription pour ça.
             if ($nouvelEleve->getEmail() !== null) {
-                (new Mailer())->envoyer(
-                    $nouvelEleve->getEmail(),
-                    "Bienvenue sur Central",
-                    "Bonjour " . $nouvelEleve->getNomAffiche() . ",\n\nVotre compte Central a bien été créé."
-                );
+                try {
+                    $nom = $nouvelEleve->getNomAffiche();
+                    (new Mailer())->envoyer(
+                        $nouvelEleve->getEmail(),
+                        t("bienvenue.mail_sujet"),
+                        "<p>" . t("reinit.mail_bonjour", htmlspecialchars($nom)) . "</p><p>" . htmlspecialchars(t("bienvenue.mail_texte")) . "</p>",
+                        t("reinit.mail_bonjour", $nom) . "\n\n" . t("bienvenue.mail_texte")
+                    );
+                } catch (Exception $e) {
+                    error_log($e->getMessage());   // par exemple mail.ini manquant
+                }
             }
 
             session_regenerate_id(true);
