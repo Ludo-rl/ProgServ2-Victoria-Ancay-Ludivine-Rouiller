@@ -1,8 +1,6 @@
 <?php
-require_once __DIR__ . '/classes/GestionDB.php';
-require_once __DIR__ . '/classes/Eleves.php';
+require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/langue.php';
-require_once __DIR__ . '/classes/ElevesManager.php';
 
 session_start();
 
@@ -14,7 +12,7 @@ if (!empty($_SESSION["id_eleve"])) {
 }
 
 $gestionDB = new GestionDB();
-$elevesManager = new EleveManager($gestionDB->getPdo());
+$elevesManager = new ElevesManager($gestionDB->getPdo());
 
 $erreur = "";
 $motDePasseChange = isset($_GET["reinit"]);   // on arrive depuis « nouveau mot de passe » : message de succès

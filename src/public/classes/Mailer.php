@@ -1,9 +1,7 @@
 <?php
 // Envoi d'e-mails avec PHPMailer. Les pages appellent seulement cette classe :
 // elles n'ont pas besoin de connaître PHPMailer ni la configuration SMTP.
-require_once __DIR__ . '/../../PHPMailer/PHPMailer/Exception.php';
-require_once __DIR__ . '/../../PHPMailer/PHPMailer/PHPMailer.php';
-require_once __DIR__ . '/../../PHPMailer/PHPMailer/SMTP.php';
+// Les classes de PHPMailer sont chargées automatiquement par src/autoload.php.
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as MailException;

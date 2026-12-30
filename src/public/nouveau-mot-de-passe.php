@@ -1,8 +1,5 @@
 <?php
-require_once __DIR__ . '/classes/GestionDB.php';
-require_once __DIR__ . '/classes/Eleves.php';
-require_once __DIR__ . '/classes/ElevesManager.php';
-require_once __DIR__ . '/classes/ReinitialisationManager.php';
+require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/langue.php';
 require_once __DIR__ . '/auth.php';   // jetonCsrf() et verifierCsrf()
 
@@ -14,7 +11,7 @@ if (!empty($_SESSION["id_eleve"])) {
 }
 
 $gestionDB = new GestionDB();
-$elevesManager = new EleveManager($gestionDB->getPdo());
+$elevesManager = new ElevesManager($gestionDB->getPdo());
 $reinitManager = new ReinitialisationManager($gestionDB->getPdo());
 
 // Le jeton arrive dans le lien (GET), puis dans un champ caché du formulaire (POST)

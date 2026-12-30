@@ -1,17 +1,6 @@
 <?php
-require_once __DIR__ . '/classes/GestionDB.php';
-require_once __DIR__ . '/classes/Eleves.php';
-require_once __DIR__ . '/classes/ElevesManager.php';
-require_once __DIR__ . '/classes/Cours.php';
-require_once __DIR__ . '/classes/CoursManager.php';
-require_once __DIR__ . '/classes/Couleur.php';
-require_once __DIR__ . '/classes/CouleurManager.php';
-require_once __DIR__ . '/classes/Fichier.php';
-require_once __DIR__ . '/classes/SessionCours.php';
-require_once __DIR__ . '/classes/SessionCoursManager.php';
-require_once __DIR__ . '/classes/Resume.php';
+require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/langue.php';
-require_once __DIR__ . '/classes/ResumeManager.php';
 
 session_start();
 
@@ -40,7 +29,7 @@ $coursManager = new CoursManager($gestionDB->getPdo());
 $couleurManager = new CouleurManager($gestionDB->getPdo());
 $sessionManager = new SessionCoursManager($gestionDB->getPdo());
 $resumeManager = new ResumeManager($gestionDB->getPdo());
-$elevesManager = new EleveManager($gestionDB->getPdo());
+$elevesManager = new ElevesManager($gestionDB->getPdo());
 
 $erreur = "";
 $succes = "";

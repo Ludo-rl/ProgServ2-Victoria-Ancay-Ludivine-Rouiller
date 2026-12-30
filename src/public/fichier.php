@@ -2,10 +2,7 @@
 // Ouvre ou télécharge le fichier d'un résumé : fichier.php?id=<id du résumé>
 // Les fichiers sont rangés hors du dossier public : on ne peut donc les atteindre que par cette page,
 // et seulement si le résumé appartient à l'élève connecté.
-require_once __DIR__ . '/classes/GestionDB.php';
-require_once __DIR__ . '/classes/Fichier.php';
-require_once __DIR__ . '/classes/Resume.php';
-require_once __DIR__ . '/classes/ResumeManager.php';
+require_once __DIR__ . '/../autoload.php';
 
 session_start();
 

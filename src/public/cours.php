@@ -1,12 +1,6 @@
 <?php
-require_once __DIR__ . '/classes/GestionDB.php';
-require_once __DIR__ . '/classes/Cours.php';
-require_once __DIR__ . '/classes/CoursManager.php';
-require_once __DIR__ . '/classes/Couleur.php';
-require_once __DIR__ . '/classes/CouleurManager.php';
-require_once __DIR__ . '/classes/Eleves.php';
-require_once __DIR__ . '/classes/ElevesManager.php';
-require_once __DIR__ . '/langue.php';
+require_once __DIR__ . '/../autoload.php';
+require_once __DIR__ . '/langue.php'; //pas autoloader car pas de classes
 
 session_start();
 
@@ -79,7 +73,7 @@ $titrePage = t("cours.titre");
 $menuActif = "cours";
 $cssPage = "cours";
 // Élève connecté : son nom et son identifiant s'affichent dans la barre latérale
-$eleveConnecte = (new EleveManager($gestionDB->getPdo()))->trouverParId($idEleve);
+$eleveConnecte = (new ElevesManager($gestionDB->getPdo()))->trouverParId($idEleve);
 if ($eleveConnecte === null) {
     // Le compte n'existe plus : on déconnecte
     session_destroy();
