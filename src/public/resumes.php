@@ -90,6 +90,11 @@ try {
         $erreur = t("resumes.erreur_trop_gros", Fichier::tailleMaxEnMo());
     }
 
+    // Jeton anti-CSRF (si le fichier était trop gros, l'erreur ci-dessus est déjà posée)
+    if ($_SERVER["REQUEST_METHOD"] == "POST" && $erreur === "" && !verifierCsrf($_POST["csrf"] ?? null)) {
+        $erreur = t("erreur.csrf");
+    }
+
     if ($_SERVER["REQUEST_METHOD"] == "POST" && $erreur === "") {
         $action = $_POST["action"] ?? "";
         $idSessionActiveRedirection = $sessionActive === null ? 0 : $sessionActive->getId();
@@ -373,6 +378,7 @@ $urlPage = urlResumes($idCours, $idSessionActive);   // adresse où envoyer les 
                             <use href="#i-plus" />
                         </svg><?= htmlspecialchars(t("sessions.ajouter")) ?></summary>
                     <form class="session-add__form" action="<?= $urlPage ?>" method="POST">
+                        <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
                         <input type="hidden" name="action" value="creer_session">
                         <input class="input" type="text" name="nom_session" maxlength="<?= SessionCours::NOM_LONGUEUR_MAX ?>"
                             aria-label="<?= htmlspecialchars(t("sessions.nom")) ?>"
@@ -391,7 +397,7 @@ $urlPage = urlResumes($idCours, $idSessionActive);   // adresse où envoyer les 
                         <div class="user__email"><?= htmlspecialchars($identifiant) ?></div>
                     </div>
                 </div>
-                <a class="logout" href="logout.php"><svg class="icon">
+                <a class="logout" href="logout.php?csrf=<?= htmlspecialchars(jetonCsrf()) ?>"><svg class="icon">
                         <use href="#i-log-out" />
                     </svg><?= htmlspecialchars(t("nav.deconnexion")) ?></a>
             </div>
@@ -441,6 +447,7 @@ $urlPage = urlResumes($idCours, $idSessionActive);   // adresse où envoyer les 
                             <!-- Actions sur la session : renommer / supprimer -->
                             <div class="session-actions">
                                 <form id="form-renommer-session" action="<?= $urlPage ?>" method="POST">
+                                    <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
                                     <input type="hidden" name="action" value="renommer_session">
                                     <input type="hidden" name="nom_session" value="">
                                     <button class="btn btn--outline btn--sm" type="button"
@@ -454,6 +461,7 @@ $urlPage = urlResumes($idCours, $idSessionActive);   // adresse où envoyer les 
                                 </form>
                                 <form action="<?= $urlPage ?>" method="POST"
                                     onsubmit="return confirm(<?= htmlspecialchars(json_encode(t("sessions.confirmer_suppression", $sessionActive->getNom(), $nombre)), ENT_QUOTES) ?>)">
+                                    <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
                                     <input type="hidden" name="action" value="supprimer_session">
                                     <button class="btn btn--outline btn--sm btn--outline-danger" type="submit">
                                         <svg class="icon">
@@ -490,6 +498,7 @@ $urlPage = urlResumes($idCours, $idSessionActive);   // adresse où envoyer les 
                                             <div class="resume-card__actions">
                                                 <!-- Renommer : on demande le nouveau nom, puis on envoie le formulaire -->
                                                 <form id="form-renommer-<?= $resume->getId() ?>" action="<?= $urlPage ?>" method="POST">
+                                                    <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
                                                     <input type="hidden" name="action" value="renommer_resume">
                                                     <input type="hidden" name="id_resume" value="<?= $resume->getId() ?>">
                                                     <input type="hidden" name="titre" value="">
@@ -507,6 +516,7 @@ $urlPage = urlResumes($idCours, $idSessionActive);   // adresse où envoyer les 
                                                 <!-- Supprimer : demande une confirmation avant d'envoyer -->
                                                 <form action="<?= $urlPage ?>" method="POST"
                                                     onsubmit="return confirm(<?= htmlspecialchars(json_encode(t("resumes.confirmer_suppression", $resume->getTitre())), ENT_QUOTES) ?>)">
+                                                    <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
                                                     <input type="hidden" name="action" value="supprimer">
                                                     <input type="hidden" name="id_resume" value="<?= $resume->getId() ?>">
                                                     <button class="icon-btn icon-btn--danger" type="submit" aria-label="<?= htmlspecialchars(t("resumes.supprimer")) ?>" title="<?= htmlspecialchars(t("resumes.supprimer")) ?>">
@@ -538,6 +548,7 @@ $urlPage = urlResumes($idCours, $idSessionActive);   // adresse où envoyer les 
                             <form action="<?= $urlPage ?>" method="POST" enctype="multipart/form-data" id="formulaire-fichier" novalidate
                                 data-taille-max="<?= Fichier::tailleMaxEffective() ?>"
                                 data-message-trop-gros="<?= htmlspecialchars(t("resumes.erreur_trop_gros", Fichier::tailleMaxEnMo())) ?>">
+                                <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
                                 <input type="hidden" name="action" value="ajouter">
                                 <div class="dropzone" id="zone-depot">
                                     <svg class="icon">

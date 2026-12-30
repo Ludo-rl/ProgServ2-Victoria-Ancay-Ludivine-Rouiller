@@ -1,12 +1,6 @@
 <?php
 // Toutes les requêtes SQL qui concernent les élèves.
-class ElevesManager {
-    private PDO $pdo;
-
-    public function __construct(PDO $pdo) {
-        $this->pdo = $pdo;
-    }
-
+class ElevesManager extends Manager {
     // Dit si un identifiant est déjà pris (true ou false)
     public function identifiantExiste(string $identifiant): bool {
         $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM eleve WHERE identifiant = :identifiant");

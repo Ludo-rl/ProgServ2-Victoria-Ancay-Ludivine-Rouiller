@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/langue.php';
+require_once __DIR__ . '/auth.php';   // jetonCsrf() et verifierCsrf()
 
 session_start();
 
@@ -24,6 +25,11 @@ try {
         $identifiant = trim($_POST["identifiant"] ?? "");
         $motDePasse = $_POST["mot_de_passe"] ?? "";   // jamais de trim() sur un mot de passe
         $email = trim($_POST["email"] ?? "");
+
+        // 0. Jeton anti-CSRF : la demande doit venir de notre propre formulaire
+        if (!verifierCsrf($_POST["csrf"] ?? null)) {
+            $erreurs["general"] = t("erreur.csrf");
+        }
 
         // 1. Identifiant : obligatoire, pas trop long, pas déjà pris
         if ($identifiant === "") {
@@ -136,6 +142,7 @@ try {
             <?php } ?>
 
             <form action="creer-compte.php" method="POST" novalidate>
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
                 <div class="field">
                     <label class="field__label" for="identifiant"><?= htmlspecialchars(t("creer.identifiant")) ?></label>
                     <input class="input<?= $erreurs["identifiant"] !== "" ? " is-invalid" : "" ?>" type="text" id="identifiant" name="identifiant" required

@@ -1,12 +1,6 @@
 <?php
 // Toutes les requêtes SQL qui concernent les couleurs.
-class CouleurManager {
-    private PDO $pdo;
-
-    public function __construct(PDO $pdo) {
-        $this->pdo = $pdo;
-    }
-
+class CouleurManager extends Manager {
     // Toutes les couleurs de la palette (une liste d'objets Couleur)
     public function trouverToutes(): array {
         $stmt = $this->pdo->prepare("SELECT id_couleur, nom, nom_en, code_hex FROM couleur ORDER BY id_couleur");

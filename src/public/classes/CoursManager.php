@@ -1,12 +1,6 @@
 <?php
 
-class CoursManager {
-    private PDO $pdo;
-
-    public function __construct(PDO $pdo) {
-        $this->pdo = $pdo;
-    }
-
+class CoursManager extends Manager {
     public function findByColor(): array {
         $stmt = $this->pdo->prepare("SELECT id_couleur, nom, code_hex FROM couleur ORDER BY id_couleur");
         $stmt->execute();
