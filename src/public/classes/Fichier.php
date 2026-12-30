@@ -16,7 +16,24 @@ class Fichier {
     // Taille maximale : 50 Mo
     public const TAILLE_MAX_OCTETS = 50 * 1024 * 1024;
 
-    // Taille maximale réellement acceptée : la plus petite des limites entre notre règle (10 Mo)
+    // Dossier où sont rangés les fichiers : src/uploads (hors du dossier public)
+    public const DOSSIER = __DIR__ . '/../../uploads';
+
+    // Chemin complet d'un fichier rangé sur le serveur.
+    // basename() : on ne garde que le nom du fichier, jamais un chemin.
+    public static function cheminComplet(string $nomStockage): string {
+        return self::DOSSIER . '/' . basename($nomStockage);
+    }
+
+    // Efface un fichier du disque (rien ne se passe s'il n'existe pas)
+    public static function supprimerDuDisque(string $nomStockage): void {
+        $chemin = self::cheminComplet($nomStockage);
+        if ($nomStockage !== "" && is_file($chemin)) {
+            unlink($chemin);
+        }
+    }
+
+    // Taille maximale réellement acceptée : la plus petite des limites entre notre règle (50 Mo)
     // et celles de PHP (upload_max_filesize et post_max_size, souvent 2 Mo en local).
     public static function tailleMaxEffective(): int {
         return min(

@@ -1,19 +1,17 @@
 <?php
 require_once __DIR__ . '/../autoload.php';
-require_once __DIR__ . '/langue.php'; //pas autoloader car pas de classes
+require_once __DIR__ . '/langue.php';
+require_once __DIR__ . '/auth.php';
 
 session_start();
-
-
-if (empty($_SESSION["id_eleve"])) {
-    header("Location: login.php");
-    exit;
-}
-$idEleve = (int) $_SESSION["id_eleve"];
 
 $gestionDB = new GestionDB();
 $coursManager = new CoursManager($gestionDB->getPdo());
 $couleurManager = new CouleurManager($gestionDB->getPdo());
+
+// Page réservée aux élèves connectés
+$eleveConnecte = exigerConnexion(new ElevesManager($gestionDB->getPdo()));
+$idEleve = (int) $eleveConnecte->getId();
 
 $couleurs = [];
 $couleursParId = [];   // pour retrouver une couleur à partir de son id
@@ -72,30 +70,8 @@ $messagesOk = [
 $titrePage = t("cours.titre");
 $menuActif = "cours";
 $cssPage = "cours";
-// Élève connecté : son nom et son identifiant s'affichent dans la barre latérale
-$eleveConnecte = (new ElevesManager($gestionDB->getPdo()))->trouverParId($idEleve);
-if ($eleveConnecte === null) {
-    // Le compte n'existe plus : on déconnecte
-    session_destroy();
-    header("Location: login.php");
-    exit;
-}
-$identifiant = $eleveConnecte->getIdentifiant();
-$nomAffiche = $eleveConnecte->getNomAffiche();
 require __DIR__ . '/partials/header.php';
 ?>
-
-<!-- Icônes des boutons modifier / supprimer -->
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
-    <symbol id="i-pencil" viewBox="0 0 24 24">
-        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
-    </symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24">
-        <path d="M3 6h18" />
-        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-    </symbol>
-</svg>
 
 <header class="page-header">
     <div>
