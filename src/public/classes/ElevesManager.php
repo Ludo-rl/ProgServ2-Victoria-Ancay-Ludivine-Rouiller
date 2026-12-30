@@ -1,6 +1,6 @@
 <?php
 // Toutes les requêtes SQL qui concernent les élèves.
-class EleveManager {
+class ElevesManager {
     private PDO $pdo;
 
     public function __construct(PDO $pdo) {

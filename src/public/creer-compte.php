@@ -1,9 +1,6 @@
 <?php
-require_once __DIR__ . '/classes/GestionDB.php';
-require_once __DIR__ . '/classes/Eleves.php';
-require_once __DIR__ . '/classes/ElevesManager.php';
+require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/langue.php';
-require_once __DIR__ . '/classes/Mailer.php';
 
 session_start();
 
@@ -15,7 +12,7 @@ if (!empty($_SESSION["id_eleve"])) {
 }
 
 $gestionDB = new GestionDB();
-$elevesManager = new EleveManager($gestionDB->getPdo());
+$elevesManager = new ElevesManager($gestionDB->getPdo());
 
 // Un message d'erreur par champ (vide = pas d'erreur)
 $erreurs = ["identifiant" => "", "mot_de_passe" => "", "email" => "", "general" => ""];

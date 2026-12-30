@@ -4,11 +4,10 @@
 //
 // Le rôle est relu dans la base à CHAQUE requête (pas gardé dans la session) :
 // si un admin retire les droits d'un compte, ça s'applique tout de suite.
-require_once __DIR__ . '/classes/Eleves.php';
-require_once __DIR__ . '/classes/ElevesManager.php';
+require_once __DIR__ . '/../autoload.php';
 
 // Page réservée aux élèves connectés. Retourne l'élève connecté.
-function exigerConnexion(EleveManager $elevesManager): Eleves {
+function exigerConnexion(ElevesManager $elevesManager): Eleves {
     if (empty($_SESSION["id_eleve"])) {
         header("Location: login.php");
         exit;
@@ -26,7 +25,7 @@ function exigerConnexion(EleveManager $elevesManager): Eleves {
 }
 
 // Page réservée aux administrateurs. Retourne l'admin connecté.
-function exigerAdmin(EleveManager $elevesManager): Eleves {
+function exigerAdmin(ElevesManager $elevesManager): Eleves {
     $eleve = exigerConnexion($elevesManager);
     if (!$eleve->estAdmin()) {
         http_response_code(403);

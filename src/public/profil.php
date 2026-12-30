@@ -1,7 +1,5 @@
 <?php
-require_once __DIR__ . '/classes/GestionDB.php';
-require_once __DIR__ . '/classes/Eleves.php';
-require_once __DIR__ . '/classes/ElevesManager.php';
+require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/langue.php';
 
 session_start();
@@ -15,7 +13,7 @@ if (empty($_SESSION["id_eleve"])) {
 $idEleve = (int) $_SESSION["id_eleve"];
 
 $gestionDB = new GestionDB();
-$elevesManager = new EleveManager($gestionDB->getPdo());
+$elevesManager = new ElevesManager($gestionDB->getPdo());
 
 $erreur = "";
 $identifiant = "";
