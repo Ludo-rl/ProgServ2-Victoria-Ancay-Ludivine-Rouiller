@@ -23,7 +23,9 @@ try {
         $email = trim($_POST["email"] ?? "");
 
         // VALIDATION côté serveur (l'e-mail est obligatoire : il sert à récupérer le mot de passe)
-        if ($email === "") {
+        if (!verifierCsrf($_POST["csrf"] ?? null)) {
+            $erreur = t("erreur.csrf");
+        } elseif ($email === "") {
             $erreur = t("profil.erreur_email_vide");
         } elseif (mb_strlen($email) > Eleves::EMAIL_LONGUEUR_MAX || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $erreur = t("profil.erreur_email");
@@ -109,6 +111,7 @@ require __DIR__ . '/partials/header.php';
             <div>
                 <p class="info-item__label"><?= htmlspecialchars(t("profil.email")) ?></p>
                 <form class="info-form" action="profil.php" method="POST" novalidate>
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
                     <input class="input<?= $erreur !== "" ? " is-invalid" : "" ?>" type="email" id="email" name="email"
                         maxlength="<?= Eleves::EMAIL_LONGUEUR_MAX ?>"
                         aria-label="<?= htmlspecialchars(t("profil.email")) ?>"

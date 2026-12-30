@@ -28,7 +28,9 @@ try {
         $couleursParId[$couleur->getId()] = $couleur;
     }
 
-    if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    if ($_SERVER["REQUEST_METHOD"] == "POST" && !verifierCsrf($_POST["csrf"] ?? null)) {
+        $erreur = t("erreur.csrf");
+    } elseif ($_SERVER["REQUEST_METHOD"] == "POST") {
         // NETTOYAGE : on retire les espaces autour du nom
         $nom = trim($_POST["nom"] ?? "");
         $idCouleur = (int) ($_POST["id_couleur"] ?? 0);
@@ -118,6 +120,7 @@ require __DIR__ . '/partials/header.php';
                             </a>
                             <form action="cours-modifier.php" method="POST"
                                 onsubmit="return confirm(<?= htmlspecialchars(json_encode(t("cours.suppr_confirm", $unCours->getNom())), ENT_QUOTES) ?>);">
+                                <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
                                 <input type="hidden" name="action" value="supprimer">
                                 <input type="hidden" name="id_cours" value="<?= $unCours->getId() ?>">
                                 <button class="course-action course-action--danger" type="submit"
@@ -151,6 +154,7 @@ require __DIR__ . '/partials/header.php';
         <?php } ?>
 
         <form action="cours.php" method="POST">
+            <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
             <div class="field">
                 <label class="field__label" for="nom"><?= htmlspecialchars(t("cours.nom_label")) ?></label>
                 <!-- Validation côté client : confort uniquement, la vraie validation est côté serveur -->

@@ -1,12 +1,6 @@
 <?php
 // Accès à la base de données pour les résumés et leurs fichiers.
-class ResumeManager {
-    private PDO $pdo;
-
-    public function __construct(PDO $pdo) {
-        $this->pdo = $pdo;
-    }
-
+class ResumeManager extends Manager {
     // Les résumés d'une session, du plus récent au plus ancien (une liste d'objets Resume).
     // La session doit appartenir à un cours de l'élève, sinon on obtient une liste vide.
     public function findBySession(int $idSession, int $idEleve): array {

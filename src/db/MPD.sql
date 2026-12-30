@@ -19,13 +19,19 @@ CREATE TABLE eleve (
 -- ------------------------------------------------------------
 CREATE TABLE couleur (
   id_couleur INT AUTO_INCREMENT PRIMARY KEY,
-  nom VARCHAR(50) NOT NULL UNIQUE,
+  nom VARCHAR(50) NOT NULL UNIQUE,           -- nom en français
+  nom_en VARCHAR(50) DEFAULT NULL,           -- nom en anglais (affiché quand la langue est EN)
   code_hex CHAR(7) NOT NULL UNIQUE,
   CHECK (code_hex REGEXP '^#[0-9A-Fa-f]{6}$')
 );
 
-INSERT INTO couleur (nom, code_hex)
-VALUES ('Vert sauge', '#9CAF88'); -- à compléter avec la palette
+-- Les 5 couleurs de départ (l'administrateur peut en ajouter d'autres depuis admin.php)
+INSERT INTO couleur (nom, nom_en, code_hex) VALUES
+  ('Vert sauge', 'Sage green',  '#9CAF88'),
+  ('Pêche',      'Peach',       '#F5E0D2'),
+  ('Lilas',      'Lilac',       '#E7E1F2'),
+  ('Bleu ciel',  'Sky blue',    '#DFEAF0'),
+  ('Jaune doux', 'Soft yellow', '#F5EDCF');
 
 -- ------------------------------------------------------------
 CREATE TABLE cours (
@@ -52,6 +58,18 @@ CREATE TABLE fichier (
 );
 
 -- ------------------------------------------------------------
+-- Une « session » = un dossier dans un cours (ex. « Cours 1 », « Révisions »).
+-- Chaque résumé appartient à une session ; supprimer le cours supprime ses sessions.
+CREATE TABLE session_cours (
+  id_session INT AUTO_INCREMENT PRIMARY KEY,
+  nom VARCHAR(100) NOT NULL,
+  date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id_cours INT NOT NULL,
+  UNIQUE (id_cours, nom),
+  FOREIGN KEY (id_cours) REFERENCES cours(id_cours) ON DELETE CASCADE
+);
+
+-- ------------------------------------------------------------
 CREATE TABLE resume (
   id_resume INT AUTO_INCREMENT PRIMARY KEY,
   titre VARCHAR(200) NOT NULL,
@@ -60,9 +78,11 @@ CREATE TABLE resume (
   date_ajout TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   id_cours INT NOT NULL,
   id_fichier INT NULL UNIQUE,
+  id_session INT NOT NULL,                   -- la session (dossier) qui contient ce résumé
   CHECK (numero_chapitre IS NULL OR numero_chapitre > 0),
   FOREIGN KEY (id_cours) REFERENCES cours(id_cours) ON DELETE CASCADE,
-  FOREIGN KEY (id_fichier) REFERENCES fichier(id_fichier) ON DELETE SET NULL
+  FOREIGN KEY (id_fichier) REFERENCES fichier(id_fichier) ON DELETE SET NULL,
+  FOREIGN KEY (id_session) REFERENCES session_cours(id_session) ON DELETE CASCADE
 );
 
 -- ------------------------------------------------------------
@@ -92,24 +112,24 @@ CREATE TABLE reinitialisation_mdp (
   CONSTRAINT fk_reinit_eleve FOREIGN KEY (id_eleve) REFERENCES eleve(id_eleve) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- À exécuter UNE FOIS sur une base déjà créée (phpMyAdmin > SQL).
--- Les nouvelles installations utilisent MPD.sql, qui contient déjà la colonne.
-ALTER TABLE eleve
-  ADD COLUMN role ENUM('utilisateur','admin') NOT NULL DEFAULT 'utilisateur' AFTER mot_de_passe_hash;
-
--- Premier administrateur : adapte l'identifiant si besoin
-UPDATE eleve SET role = 'admin' WHERE identifiant = 'victoria.ancay';
-
-SELECT id_eleve, identifiant, role FROM eleve;
-
-ALTER TABLE couleur
-  ADD COLUMN nom_en VARCHAR(50) DEFAULT NULL AFTER nom;
-
--- Traduction des 5 couleurs de départ (repérées par leur code, pas par leur nom)
-UPDATE couleur SET nom_en = 'Sage green'  WHERE code_hex = '#9CAF88';
-UPDATE couleur SET nom_en = 'Peach'       WHERE code_hex = '#F5E0D2';
-UPDATE couleur SET nom_en = 'Lilac'       WHERE code_hex = '#E7E1F2';
-UPDATE couleur SET nom_en = 'Sky blue'    WHERE code_hex = '#DFEAF0';
-UPDATE couleur SET nom_en = 'Soft yellow' WHERE code_hex = '#F5EDCF';
-
-SELECT id_couleur, nom, nom_en, code_hex FROM couleur;
+-- ============================================================
+-- MISE À JOUR d'une ANCIENNE base (créée avant ces ajouts)
+-- ============================================================
+-- Une installation neuve (ce fichier importé en entier) n'en a PAS besoin : les colonnes
+-- ci-dessous existent déjà plus haut. Pour une ancienne base, décommente et exécute UNE FOIS :
+--
+-- ALTER TABLE eleve
+--   ADD COLUMN role ENUM('utilisateur','admin') NOT NULL DEFAULT 'utilisateur' AFTER mot_de_passe_hash;
+-- UPDATE eleve SET role = 'admin' WHERE identifiant = 'victoria.ancay';   -- premier administrateur
+--
+-- ALTER TABLE couleur
+--   ADD COLUMN nom_en VARCHAR(50) DEFAULT NULL AFTER nom;
+-- UPDATE couleur SET nom_en = 'Sage green'  WHERE code_hex = '#9CAF88';
+-- UPDATE couleur SET nom_en = 'Peach'       WHERE code_hex = '#F5E0D2';
+-- UPDATE couleur SET nom_en = 'Lilac'       WHERE code_hex = '#E7E1F2';
+-- UPDATE couleur SET nom_en = 'Sky blue'    WHERE code_hex = '#DFEAF0';
+-- UPDATE couleur SET nom_en = 'Soft yellow' WHERE code_hex = '#F5EDCF';
+--
+-- (Pour session_cours et resume.id_session : une ancienne base qui a déjà ces éléments
+--  n'a rien à faire. Les e-mails obligatoires et « mot de passe oublié » ont leurs
+--  propres fichiers migration-*.sql.)

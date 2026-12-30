@@ -3,14 +3,8 @@
 //
 // Le jeton envoyé par e-mail est un secret aléatoire. Dans la base, on ne garde que son
 // empreinte (SHA-256) : si la base fuite, les liens contenus dans les e-mails restent inutilisables.
-class ReinitialisationManager {
+class ReinitialisationManager extends Manager {
     public const VALIDITE_SECONDES = 3600;   // un lien est valable 1 heure
-
-    private PDO $pdo;
-
-    public function __construct(PDO $pdo) {
-        $this->pdo = $pdo;
-    }
 
     // Crée une demande pour cet élève et retourne le jeton (à mettre dans le lien de l'e-mail).
     // Les anciennes demandes de l'élève sont supprimées : seul le dernier lien fonctionne.

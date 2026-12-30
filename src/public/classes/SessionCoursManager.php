@@ -1,12 +1,6 @@
 <?php
 // Accès à la base de données pour les sessions d'un cours.
-class SessionCoursManager {
-    private PDO $pdo;
-
-    public function __construct(PDO $pdo) {
-        $this->pdo = $pdo;
-    }
-
+class SessionCoursManager extends Manager {
     // Les sessions d'un cours, dans l'ordre de création (une liste d'objets SessionCours).
     // Le cours doit appartenir à l'élève, sinon on obtient une liste vide.
     public function findByCours(int $idCours, int $idEleve): array {

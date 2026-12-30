@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/langue.php';
+require_once __DIR__ . '/auth.php';   // jetonCsrf() et verifierCsrf()
 
 session_start();
 
@@ -15,6 +16,7 @@ $gestionDB = new GestionDB();
 $elevesManager = new ElevesManager($gestionDB->getPdo());
 
 $erreur = "";
+$detailErreur = "";   // phrase d'aide sous le message (seulement pour des identifiants faux)
 $motDePasseChange = isset($_GET["reinit"]);   // on arrive depuis « nouveau mot de passe » : message de succès
 $identifiant = "";   // conservé pour réafficher le formulaire en cas d'erreur
 
@@ -23,18 +25,23 @@ try {
         $identifiant = trim($_POST["identifiant"] ?? "");
         $motDePasse = $_POST["mot_de_passe"] ?? "";   // jamais de trim() sur un mot de passe
 
-        $eleve = $elevesManager->trouverParIdentifiant($identifiant);
+        if (!verifierCsrf($_POST["csrf"] ?? null)) {
+            $erreur = t("erreur.csrf");
+        } else {
+            $eleve = $elevesManager->trouverParIdentifiant($identifiant);
 
-        // password_verify compare le mot de passe saisi avec le hash de la base
-        if ($eleve !== null && password_verify($motDePasse, $eleve->getMotDePasseHash())) {
-            session_regenerate_id(true);   // nouvel identifiant de session après la connexion
-            $_SESSION["id_eleve"] = $eleve->getId();
-            header("Location: cours.php");
-            exit;
+            // password_verify compare le mot de passe saisi avec le hash de la base
+            if ($eleve !== null && password_verify($motDePasse, $eleve->getMotDePasseHash())) {
+                session_regenerate_id(true);   // nouvel identifiant de session après la connexion
+                $_SESSION["id_eleve"] = $eleve->getId();
+                header("Location: cours.php");
+                exit;
+            }
+
+            // Même message dans les deux cas : on ne dit pas si c'est l'identifiant qui n'existe pas
+            $erreur = t("login.erreur_identifiants");
+            $detailErreur = t("login.erreur_detail");
         }
-
-        // Même message dans les deux cas : on ne dit pas si c'est l'identifiant qui n'existe pas
-        $erreur = t("login.erreur_identifiants");
     }
 } catch (PDOException $e) {
     error_log($e->getMessage());
@@ -96,6 +103,7 @@ try {
             <?php } ?>
 
             <form action="login.php" method="POST">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
                 <div class="field">
                     <label class="field__label" for="identifiant"><?= htmlspecialchars(t("login.identifiant")) ?></label>
                     <input class="input" type="text" id="identifiant" name="identifiant" required
@@ -124,7 +132,7 @@ try {
                         <svg class="icon">
                             <use href="#i-circle-alert" />
                         </svg>
-                        <div><span class="alert__title"><?= htmlspecialchars($erreur) ?></span><span class="auth__detail"><?= htmlspecialchars(t("login.erreur_detail")) ?></span></div>
+                        <div><span class="alert__title"><?= htmlspecialchars($erreur) ?></span><?php if ($detailErreur !== "") { ?><span class="auth__detail"><?= htmlspecialchars($detailErreur) ?></span><?php } ?></div>
                     </div>
                 <?php } ?>
 

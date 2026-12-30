@@ -19,6 +19,7 @@ return [
     "erreur.couleur" => "Choose a color from the palette.",
     "erreur.cours_existe" => "You already have a course with this name.",
     "erreur.generale" => "An error occurred. Please try again later.",
+    "erreur.csrf" => "Your session has expired or the request is invalid. Reload the page and try again.",
     // Ajouts pour la mise en page
     "nav.espace" => "My space",
     "cours.sous_titre" => "Find your courses and add a new one.",

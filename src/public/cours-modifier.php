@@ -40,7 +40,9 @@ $erreur = "";
 $nom = $coursActuel->getNom();            // valeurs affichées dans le formulaire
 $idCouleur = $coursActuel->getIdCouleur();
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+if ($_SERVER["REQUEST_METHOD"] == "POST" && !verifierCsrf($_POST["csrf"] ?? null)) {
+    $erreur = t("erreur.csrf");
+} elseif ($_SERVER["REQUEST_METHOD"] == "POST") {
     $action = $_POST["action"] ?? "";
 
     try {
@@ -111,6 +113,7 @@ require __DIR__ . '/partials/header.php';
         <?php } ?>
 
         <form action="cours-modifier.php" method="POST">
+            <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
             <input type="hidden" name="action" value="modifier">
             <input type="hidden" name="id_cours" value="<?= $idCours ?>">
 
@@ -156,6 +159,7 @@ require __DIR__ . '/partials/header.php';
         <p class="card__subtitle"><?= htmlspecialchars(t("cours_modif.suppr_texte")) ?></p>
         <form action="cours-modifier.php" method="POST" style="margin-top: 16px"
             onsubmit="return confirm(<?= htmlspecialchars(json_encode(t("cours_modif.suppr_confirm", $coursActuel->getNom())), ENT_QUOTES) ?>);">
+            <input type="hidden" name="csrf" value="<?= htmlspecialchars(jetonCsrf()) ?>">
             <input type="hidden" name="action" value="supprimer">
             <input type="hidden" name="id_cours" value="<?= $idCours ?>">
             <button class="btn btn--outline btn--outline-danger" type="submit"><?= htmlspecialchars(t("cours_modif.suppr_bouton")) ?></button>
