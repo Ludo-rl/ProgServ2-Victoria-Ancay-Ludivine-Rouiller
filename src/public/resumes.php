@@ -1,22 +1,12 @@
 <?php
 require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/langue.php';
+require_once __DIR__ . '/auth.php';
 
 session_start();
 
-
-// Page réservée aux élèves connectés
-if (empty($_SESSION["id_eleve"])) {
-    header("Location: login.php");
-    exit;
-}
-$idEleve = (int) $_SESSION["id_eleve"];
-
 // Le cours demandé : ?id=...
 $idCours = (int) ($_GET["id"] ?? 0);
-
-// Dossier où sont rangés les fichiers : src/uploads (hors du dossier public)
-$dossierFichiers = __DIR__ . '/../uploads';
 
 // Écrit "6 octobre 2026" à partir de "2026-10-06 14:30:00"
 function formaterDate(string $dateSql): string {
@@ -24,12 +14,27 @@ function formaterDate(string $dateSql): string {
     return date("j", $horodatage) . " " . t("mois." . date("n", $horodatage)) . " " . date("Y", $horodatage);
 }
 
+// Adresse de cette page pour un cours, avec (facultatif) la session affichée et un message de réussite
+function urlResumes(int $idCours, int $idSession = 0, string $ok = ""): string {
+    $url = "resumes.php?id=" . $idCours;
+    if ($idSession > 0) {
+        $url .= "&session=" . $idSession;
+    }
+    if ($ok !== "") {
+        $url .= "&ok=" . $ok;
+    }
+    return $url;
+}
+
 $gestionDB = new GestionDB();
 $coursManager = new CoursManager($gestionDB->getPdo());
 $couleurManager = new CouleurManager($gestionDB->getPdo());
 $sessionManager = new SessionCoursManager($gestionDB->getPdo());
 $resumeManager = new ResumeManager($gestionDB->getPdo());
-$elevesManager = new ElevesManager($gestionDB->getPdo());
+
+// Page réservée aux élèves connectés
+$eleveConnecte = exigerConnexion(new ElevesManager($gestionDB->getPdo()));
+$idEleve = (int) $eleveConnecte->getId();
 
 $erreur = "";
 $succes = "";
@@ -59,13 +64,6 @@ try {
     $cours = $coursManager->findById($idCours, $idEleve);
     if ($cours === null) {
         header("Location: cours.php");
-        exit;
-    }
-
-    $eleveConnecte = $elevesManager->trouverParId($idEleve);
-    if ($eleveConnecte === null) {
-        session_destroy();
-        header("Location: login.php");
         exit;
     }
 
@@ -119,7 +117,7 @@ try {
                 $erreur = t("sessions.erreur_existe");
             } else {
                 $idNouvelle = $sessionManager->creer(new SessionCours($nomSession, $idCours));
-                header("Location: resumes.php?id=" . $idCours . "&session=" . $idNouvelle . "&ok=session");
+                header("Location: " . urlResumes($idCours, $idNouvelle, "session"));
                 exit;
             }
         }
@@ -131,10 +129,8 @@ try {
                 $erreur = t("resumes.erreur_introuvable");
             } else {
                 // Le résumé n'existe plus en base : on efface aussi le fichier du disque
-                if ($cheminStockage !== "" && is_file($dossierFichiers . "/" . basename($cheminStockage))) {
-                    unlink($dossierFichiers . "/" . basename($cheminStockage));
-                }
-                header("Location: resumes.php?id=" . $idCours . "&session=" . $sessionActive->getId() . "&ok=supprime");
+                Fichier::supprimerDuDisque($cheminStockage);
+                header("Location: " . urlResumes($idCours, $idSessionActiveRedirection, "supprime"));
                 exit;
             }
         }
@@ -157,7 +153,7 @@ try {
                 $erreur = t("sessions.erreur_existe");
             } else {
                 $sessionManager->renommer($sessionActive->getId(), $idEleve, $nouveauNom);
-                header("Location: resumes.php?id=" . $idCours . "&session=" . $sessionActive->getId() . "&ok=session_renommee");
+                header("Location: " . urlResumes($idCours, $idSessionActiveRedirection, "session_renommee"));
                 exit;
             }
         }
@@ -167,11 +163,9 @@ try {
             $fichiersASupprimer = $sessionManager->supprimer($sessionActive->getId(), $idEleve);
             // Les lignes n'existent plus en base : on efface aussi les fichiers du disque
             foreach ($fichiersASupprimer as $cheminStockage) {
-                if (is_file($dossierFichiers . "/" . basename($cheminStockage))) {
-                    unlink($dossierFichiers . "/" . basename($cheminStockage));
-                }
+                Fichier::supprimerDuDisque($cheminStockage);
             }
-            header("Location: resumes.php?id=" . $idCours . "&ok=session_supprimee");   // on retombe sur la première session restante
+            header("Location: " . urlResumes($idCours, 0, "session_supprimee"));   // on retombe sur la première session restante
             exit;
         }
 
@@ -186,7 +180,7 @@ try {
             } elseif (!$resumeManager->renommer((int) ($_POST["id_resume"] ?? 0), $idEleve, $nouveauTitre)) {
                 $erreur = t("resumes.erreur_introuvable");
             } else {
-                header("Location: resumes.php?id=" . $idCours . "&session=" . $idSessionActiveRedirection . "&ok=renomme");
+                header("Location: " . urlResumes($idCours, $idSessionActiveRedirection, "renomme"));
                 exit;
             }
         }
@@ -237,14 +231,14 @@ try {
 
             // 4. Tout est bon : on range le fichier, puis on l'enregistre en base
             if ($erreur === "") {
-                if (!is_dir($dossierFichiers)) {
-                    mkdir($dossierFichiers, 0775, true);
+                if (!is_dir(Fichier::DOSSIER)) {
+                    mkdir(Fichier::DOSSIER, 0775, true);
                 }
                 // Nom aléatoire sur le serveur : on n'utilise jamais le nom choisi par l'élève comme chemin
                 $nomStockage = bin2hex(random_bytes(16)) . "." . $extension;
 
-                if (!move_uploaded_file($envoi["tmp_name"], $dossierFichiers . "/" . $nomStockage)) {
-                    error_log("Impossible d'écrire dans " . $dossierFichiers);
+                if (!move_uploaded_file($envoi["tmp_name"], Fichier::cheminComplet($nomStockage))) {
+                    error_log("Impossible d'écrire dans " . Fichier::DOSSIER);
                     $erreur = t("resumes.erreur_stockage");
                 } else {
                     try {
@@ -252,10 +246,10 @@ try {
                             new Fichier($nomOriginal, $nomStockage, $typeMime, (int) $envoi["size"], $idCours),
                             new Resume($titre, $idCours, $sessionActive->getId())
                         );
-                        header("Location: resumes.php?id=" . $idCours . "&session=" . $sessionActive->getId() . "&ok=ajoute");   // évite le double envoi au rechargement
+                        header("Location: " . urlResumes($idCours, $sessionActive->getId(), "ajoute"));   // évite le double envoi au rechargement
                         exit;
                     } catch (PDOException $e) {
-                        unlink($dossierFichiers . "/" . $nomStockage);   // pas de fichier orphelin
+                        Fichier::supprimerDuDisque($nomStockage);   // pas de fichier orphelin
                         throw $e;
                     }
                 }
@@ -277,10 +271,11 @@ if ($cours === null) {
     exit(htmlspecialchars($erreur));
 }
 
-$nomAffiche = isset($eleveConnecte) ? $eleveConnecte->getNomAffiche() : "";
-$identifiant = isset($eleveConnecte) ? $eleveConnecte->getIdentifiant() : "";
+$nomAffiche = $eleveConnecte->getNomAffiche();
+$identifiant = $eleveConnecte->getIdentifiant();
 $nombre = count($resumes);
 $idSessionActive = $sessionActive === null ? 0 : $sessionActive->getId();
+$urlPage = urlResumes($idCours, $idSessionActive);   // adresse où envoyer les formulaires de cette page
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($langue) ?>">
@@ -365,7 +360,7 @@ $idSessionActive = $sessionActive === null ? 0 : $sessionActive->getId();
             <p class="sidebar__label"><?= htmlspecialchars(t("sessions.titre")) ?></p>
             <nav class="nav" aria-label="<?= htmlspecialchars(t("sessions.titre")) ?>">
                 <?php foreach ($sessions as $uneSession) { ?>
-                    <a class="nav__item" href="resumes.php?id=<?= $idCours ?>&session=<?= $uneSession->getId() ?>" <?= $uneSession->getId() === $idSessionActive ? 'aria-current="page"' : "" ?>>
+                    <a class="nav__item" href="<?= urlResumes($idCours, $uneSession->getId()) ?>" <?= $uneSession->getId() === $idSessionActive ? 'aria-current="page"' : "" ?>>
                         <svg class="icon">
                             <use href="#i-grid" />
                         </svg><?= htmlspecialchars($uneSession->getNom()) ?>
@@ -377,7 +372,7 @@ $idSessionActive = $sessionActive === null ? 0 : $sessionActive->getId();
                     <summary class="nav__item"><svg class="icon">
                             <use href="#i-plus" />
                         </svg><?= htmlspecialchars(t("sessions.ajouter")) ?></summary>
-                    <form class="session-add__form" action="resumes.php?id=<?= $idCours ?>&session=<?= $idSessionActive ?>" method="POST">
+                    <form class="session-add__form" action="<?= $urlPage ?>" method="POST">
                         <input type="hidden" name="action" value="creer_session">
                         <input class="input" type="text" name="nom_session" maxlength="<?= SessionCours::NOM_LONGUEUR_MAX ?>"
                             aria-label="<?= htmlspecialchars(t("sessions.nom")) ?>"
@@ -445,7 +440,7 @@ $idSessionActive = $sessionActive === null ? 0 : $sessionActive->getId();
 
                             <!-- Actions sur la session : renommer / supprimer -->
                             <div class="session-actions">
-                                <form id="form-renommer-session" action="resumes.php?id=<?= $idCours ?>&session=<?= $idSessionActive ?>" method="POST">
+                                <form id="form-renommer-session" action="<?= $urlPage ?>" method="POST">
                                     <input type="hidden" name="action" value="renommer_session">
                                     <input type="hidden" name="nom_session" value="">
                                     <button class="btn btn--outline btn--sm" type="button"
@@ -457,7 +452,7 @@ $idSessionActive = $sessionActive === null ? 0 : $sessionActive->getId();
                                         </svg><?= htmlspecialchars(t("sessions.renommer")) ?>
                                     </button>
                                 </form>
-                                <form action="resumes.php?id=<?= $idCours ?>&session=<?= $idSessionActive ?>" method="POST"
+                                <form action="<?= $urlPage ?>" method="POST"
                                     onsubmit="return confirm(<?= htmlspecialchars(json_encode(t("sessions.confirmer_suppression", $sessionActive->getNom(), $nombre)), ENT_QUOTES) ?>)">
                                     <input type="hidden" name="action" value="supprimer_session">
                                     <button class="btn btn--outline btn--sm btn--outline-danger" type="submit">
@@ -494,7 +489,7 @@ $idSessionActive = $sessionActive === null ? 0 : $sessionActive->getId();
 
                                             <div class="resume-card__actions">
                                                 <!-- Renommer : on demande le nouveau nom, puis on envoie le formulaire -->
-                                                <form id="form-renommer-<?= $resume->getId() ?>" action="resumes.php?id=<?= $idCours ?>&session=<?= $idSessionActive ?>" method="POST">
+                                                <form id="form-renommer-<?= $resume->getId() ?>" action="<?= $urlPage ?>" method="POST">
                                                     <input type="hidden" name="action" value="renommer_resume">
                                                     <input type="hidden" name="id_resume" value="<?= $resume->getId() ?>">
                                                     <input type="hidden" name="titre" value="">
@@ -510,7 +505,7 @@ $idSessionActive = $sessionActive === null ? 0 : $sessionActive->getId();
                                                 </form>
 
                                                 <!-- Supprimer : demande une confirmation avant d'envoyer -->
-                                                <form action="resumes.php?id=<?= $idCours ?>&session=<?= $idSessionActive ?>" method="POST"
+                                                <form action="<?= $urlPage ?>" method="POST"
                                                     onsubmit="return confirm(<?= htmlspecialchars(json_encode(t("resumes.confirmer_suppression", $resume->getTitre())), ENT_QUOTES) ?>)">
                                                     <input type="hidden" name="action" value="supprimer">
                                                     <input type="hidden" name="id_resume" value="<?= $resume->getId() ?>">
@@ -540,7 +535,7 @@ $idSessionActive = $sessionActive === null ? 0 : $sessionActive->getId();
                                 <div><span class="alert__title" id="erreur-fichier-texte"></span></div>
                             </div>
 
-                            <form action="resumes.php?id=<?= $idCours ?>&session=<?= $idSessionActive ?>" method="POST" enctype="multipart/form-data" id="formulaire-fichier" novalidate
+                            <form action="<?= $urlPage ?>" method="POST" enctype="multipart/form-data" id="formulaire-fichier" novalidate
                                 data-taille-max="<?= Fichier::tailleMaxEffective() ?>"
                                 data-message-trop-gros="<?= htmlspecialchars(t("resumes.erreur_trop_gros", Fichier::tailleMaxEnMo())) ?>">
                                 <input type="hidden" name="action" value="ajouter">
@@ -585,7 +580,7 @@ $idSessionActive = $sessionActive === null ? 0 : $sessionActive->getId();
             </div>
             <footer class="app-footer">
                 <span>Victoria Ançay · Ludivine Rouiller</span>
-                <span>Projet réalisé dans le cadre de ProgServ2 · HEIG-VD</span>
+                <span><?= htmlspecialchars(t("footer.projet")) ?></span>
             </footer>
         </main>
     </div>

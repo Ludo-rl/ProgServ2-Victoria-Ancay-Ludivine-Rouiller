@@ -1,40 +1,23 @@
 <?php
 require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/langue.php';
+require_once __DIR__ . '/auth.php';
 
 session_start();
-
-
-// Page réservée aux élèves connectés
-if (empty($_SESSION["id_eleve"])) {
-    header("Location: login.php");
-    exit;
-}
-$idEleve = (int) $_SESSION["id_eleve"];
 
 $gestionDB = new GestionDB();
 $elevesManager = new ElevesManager($gestionDB->getPdo());
 
+// Page réservée aux élèves connectés
+$eleveConnecte = exigerConnexion($elevesManager);
+$idEleve = (int) $eleveConnecte->getId();
+$identifiant = $eleveConnecte->getIdentifiant();
+$nomAffiche = $eleveConnecte->getNomAffiche();
+
 $erreur = "";
-$identifiant = "";
-$nomAffiche = "";
-$email = "";   // conservé pour réafficher le formulaire en cas d'erreur
+$email = $eleveConnecte->getEmail() ?? "";   // conservé pour réafficher le formulaire en cas d'erreur
 
 try {
-    $eleve = $elevesManager->trouverParId($idEleve);
-
-    if ($eleve === null) {
-        // Le compte n'existe plus : on déconnecte
-        session_destroy();
-        header("Location: login.php");
-        exit;
-    }
-
-    $eleveConnecte = $eleve;   // le menu (header.php) en a besoin pour le lien « Administration »
-    $identifiant = $eleve->getIdentifiant();
-    $nomAffiche = $eleve->getNomAffiche();
-    $email = $eleve->getEmail() ?? "";
-
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
         // NETTOYAGE
         $email = trim($_POST["email"] ?? "");
@@ -66,27 +49,6 @@ $menuActif = "profil";
 $cssPage = "profil";
 require __DIR__ . '/partials/header.php';
 ?>
-
-<!-- Icônes propres à cette page -->
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
-    <symbol id="i-at-sign" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="4" />
-        <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
-    </symbol>
-    <symbol id="i-mail" viewBox="0 0 24 24">
-        <rect width="20" height="16" x="2" y="4" rx="2" />
-        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-    </symbol>
-    <symbol id="i-key" viewBox="0 0 24 24">
-        <path d="m21 2-9.6 9.6" />
-        <circle cx="7.5" cy="15.5" r="5.5" />
-        <path d="m15.5 7.5 3 3L22 7l-3-3" />
-    </symbol>
-    <symbol id="i-arrow-left" viewBox="0 0 24 24">
-        <path d="m12 19-7-7 7-7" />
-        <path d="M19 12H5" />
-    </symbol>
-</svg>
 
 <header class="page-header">
     <div>

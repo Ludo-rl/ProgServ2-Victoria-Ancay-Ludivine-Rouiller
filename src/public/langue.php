@@ -5,9 +5,9 @@
 
 const LANGUES_DISPONIBLES = ["fr" => "Français", "en" => "English"];
 const LANGUE_PAR_DEFAUT = "fr";
+const DUREE_COOKIE_LANGUE = 30 * 24 * 60 * 60;   // 30 jours
 
-const DUREE_COOKIE_LANGUE = 30 * 24 * 60 * 60;
-
+// 1. Par défaut : le français
 $langue = LANGUE_PAR_DEFAUT;
 
 // 2. Si un cookie existe et qu'il est valide, on l'utilise.

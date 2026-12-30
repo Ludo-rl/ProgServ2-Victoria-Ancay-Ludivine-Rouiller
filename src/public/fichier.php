@@ -3,20 +3,18 @@
 // Les fichiers sont rangés hors du dossier public : on ne peut donc les atteindre que par cette page,
 // et seulement si le résumé appartient à l'élève connecté.
 require_once __DIR__ . '/../autoload.php';
+require_once __DIR__ . '/auth.php';
 
 session_start();
 
-if (empty($_SESSION["id_eleve"])) {
-    header("Location: login.php");
-    exit;
-}
+$gestionDB = new GestionDB();
+$eleveConnecte = exigerConnexion(new ElevesManager($gestionDB->getPdo()));   // élèves connectés seulement
 
 $idResume = (int) ($_GET["id"] ?? 0);
-$gestionDB = new GestionDB();
-$fichier = (new ResumeManager($gestionDB->getPdo()))->trouverFichierDuResume($idResume, (int) $_SESSION["id_eleve"]);
+$fichier = (new ResumeManager($gestionDB->getPdo()))->trouverFichierDuResume($idResume, (int) $eleveConnecte->getId());
 
-// basename() : on ne garde que le nom, jamais un chemin
-$chemin = $fichier === null ? "" : __DIR__ . '/../uploads/' . basename($fichier->getCheminStockage());
+// Le chemin complet est construit par Fichier (il ne garde que le nom du fichier, jamais un chemin)
+$chemin = $fichier === null ? "" : Fichier::cheminComplet($fichier->getCheminStockage());
 if ($fichier === null || !is_file($chemin)) {
     http_response_code(404);
     exit("Fichier introuvable.");
